@@ -231,6 +231,21 @@
 @media(max-height:650px){.entry-art{height:58px}.entry-motto{font-size:clamp(18px,2.8vw,24px)}.entry-inner{padding:5px}.entry-credit{margin-top:7px}.entry-translation{margin-bottom:10px}}
 </style>
 
+<style id="floating-mission-style">
+#floatingMission[hidden]{display:none!important}
+#floatingMission{position:fixed;z-index:41;top:var(--mission-header-bottom,85px);left:50%;transform:translateX(-50%);width:min(calc(100% - 24px),1160px);box-sizing:border-box;background:#fffdf9;border:1px solid #c8d9ef;border-left:5px solid #164b9b;border-radius:0 0 13px 13px;box-shadow:0 5px 16px #17345b24;color:#17345b;padding:8px 12px;font-family:Inter,system-ui,sans-serif;}
+#floatingMission .floating-mission-head{display:flex;align-items:center;gap:8px;justify-content:space-between;min-width:0;margin-bottom:4px}
+#floatingMission .floating-mission-title{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
+#floatingMission .floating-mission-actions{display:flex;gap:5px;flex-shrink:0}
+#floatingMission button{font:600 11px Inter,system-ui,sans-serif;white-space:nowrap;border:1px solid #c8d9ef;border-radius:6px;background:white;color:#164b9b;padding:4px 8px;cursor:pointer;}
+#floatingMission button:focus-visible,#floatingMissionText:focus-visible{outline:2px solid #164b9b;outline-offset:2px}
+#floatingMissionText{display:flex;flex-wrap:wrap;gap:5px 14px;overflow:auto;overscroll-behavior:contain;max-height:min(17vh,125px);font-size:13px;line-height:1.45;scrollbar-width:thin;}
+#floatingMissionText p{margin:0;flex:1 1 260px;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;}
+#floatingMissionText p[lang="en"]{color:#43536a;}
+#floatingMission[data-expanded="true"] #floatingMissionText{max-height:45vh;}
+html{scroll-padding-top:var(--studio-scroll-padding,110px)}
+@media(max-width:520px){#floatingMission{width:calc(100% - 12px);padding:6px 8px}#floatingMissionText{font-size:12px;max-height:18vh}#floatingMission button{padding:4px 5px}#floatingMission .floating-mission-title{font-size:10px}}
+</style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-blue-100 selection:text-blue-900">
 
@@ -238,12 +253,12 @@
   <div class="h-1.5 w-full bg-gradient-to-r from-[#164b9b] via-[#d9383a] via-[#d97706] via-[#be123c] to-[#1d4ed8]"></div>
 
   <!-- ======================================================================= -->
-  <!-- STICKY TOP HEADER BAR: BRANDING, STUDIO NAV & GLOBAL UI LANG SWITCHER   -->
+  <!-- STICKY TOP HEADER BAR: BRANDING & COURSE NAVIGATION   -->
   <!-- ======================================================================= -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-sm" style="border-bottom-color:#e7dccd">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 space-y-2.5">
 
-      <!-- Top Row: Bayside High School Branding + Global Interface & Instructions Language Switcher -->
+      <!-- Top Row: Bayside High School Branding -->
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
         <!-- Brand Identity -->
         <button
@@ -266,33 +281,7 @@
           </div>
         </button>
 
-        <!-- Global Interface & Instructions Language Switcher -->
-        <div class="flex flex-wrap items-center gap-1.5 bg-slate-100/90 p-1.5 rounded-2xl border border-slate-200/90">
-          <span id="uiLangLabel" class="text-[11px] font-bold text-slate-600 px-2 flex items-center gap-1">
-            <span>🌐</span>
-            <span>Interface:</span>
-          </span>
-          <div id="uiLangButtons" class="flex flex-wrap items-center gap-1" role="group" aria-label="Interface and Instructions Language">
-            <button type="button" data-uilang="en" onclick="setUiLanguage('en')" class="ui-lang-btn px-2.5 py-1 rounded-xl text-xs font-bold transition bg-[#164b9b] text-white shadow-2xs">
-              English
-            </button>
-            <button type="button" data-uilang="fr" onclick="setUiLanguage('fr')" class="ui-lang-btn px-2.5 py-1 rounded-xl text-xs font-bold transition text-slate-700 hover:bg-white">
-              Français
-            </button>
-            <button type="button" data-uilang="zh" onclick="setUiLanguage('zh')" class="ui-lang-btn px-2.5 py-1 rounded-xl text-xs font-bold transition text-slate-700 hover:bg-white">
-              中文
-            </button>
-            <button type="button" data-uilang="es" onclick="setUiLanguage('es')" class="ui-lang-btn px-2.5 py-1 rounded-xl text-xs font-bold transition text-slate-700 hover:bg-white">
-              Español
-            </button>
-            <button type="button" data-uilang="ja" onclick="setUiLanguage('ja')" class="ui-lang-btn px-2.5 py-1 rounded-xl text-xs font-bold transition text-slate-700 hover:bg-white">
-              日本語
-            </button>
-            <button type="button" data-uilang="ko" onclick="setUiLanguage('ko')" class="ui-lang-btn px-2.5 py-1 rounded-xl text-xs font-bold transition text-slate-700 hover:bg-white">
-              한국어
-            </button>
-          </div>
-        </div>
+
       </div>
 
       <!-- Bottom Row: Studio Navigation Pills (Home + 5 Language Studios) -->
@@ -956,7 +945,7 @@
         student2Label: "Student 2 Full Name",
         swapBtn: "Swap Speaker Order",
         dialectLabel: "Target Dialect / Script",
-        step2Title: "Step 2 • Recording & Live Transcription",
+        step2Title: "Recording workspace",
         noiseLabel: "Classroom Noise Suppression",
         noiseOn: "ON",
         noiseOff: "OFF",
@@ -966,7 +955,7 @@
         startBtn: "Start Recording",
         stopBtn: "Stop",
         clearBtn: "Clear",
-        step3Title: "Step 3 • Review, Grammar Feedback & Download",
+        step3Title: "Review your recording",
         transcriptLabel: "Live Automatic Transcript (Read-Only)",
         audioPlaybackLabel: "Audio Playback (audio)",
         noRecordingYet: "No recording yet",
@@ -1094,7 +1083,7 @@
         student2Label: "Nom complet de l'élève 2",
         swapBtn: "Inverser l'ordre des locuteurs",
         dialectLabel: "Dialecte / Variante linguistique",
-        step2Title: "Étape 2 • Enregistrement et transcription en direct",
+        step2Title: "Espace d’enregistrement",
         noiseLabel: "Réduction du bruit de classe",
         noiseOn: "ACTIVÉ",
         noiseOff: "DÉSACTIVÉ",
@@ -1104,7 +1093,7 @@
         startBtn: "Démarrer l'enregistrement",
         stopBtn: "Arrêter",
         clearBtn: "Effacer",
-        step3Title: "Étape 3 • Révision, grammaire et téléchargement",
+        step3Title: "Écouter et vérifier",
         transcriptLabel: "Transcription automatique en direct (lecture seule)",
         audioPlaybackLabel: "Réécoute audio (audio)",
         noRecordingYet: "Aucun enregistrement",
@@ -1230,7 +1219,7 @@
         student2Label: "学生 2 姓名",
         swapBtn: "交换说话人顺序",
         dialectLabel: "目标方言 / 字体选择",
-        step2Title: "第 2 步 • 录音与实时语音转写",
+        step2Title: "录音工作区",
         noiseLabel: "教室背景降噪",
         noiseOn: "开启",
         noiseOff: "关闭",
@@ -1240,7 +1229,7 @@
         startBtn: "开始录音",
         stopBtn: "停止录音",
         clearBtn: "清除内容",
-        step3Title: "第 3 步 • 检查文本、语法反馈与下载",
+        step3Title: "检查录音",
         transcriptLabel: "实时自动转写文本（只读）",
         audioPlaybackLabel: "音频回放 (audio)",
         noRecordingYet: "尚无录音",
@@ -1366,7 +1355,7 @@
         student2Label: "Nombre completo del estudiante 2",
         swapBtn: "Invertir orden de hablantes",
         dialectLabel: "Dialecto / Variante lingüística",
-        step2Title: "Paso 2 • Grabación y transcripción en vivo",
+        step2Title: "Espacio de grabación",
         noiseLabel: "Supresión de ruido del aula",
         noiseOn: "ACTIVADO",
         noiseOff: "DESACTIVADO",
@@ -1376,7 +1365,7 @@
         startBtn: "Iniciar grabación",
         stopBtn: "Detener",
         clearBtn: "Borrar",
-        step3Title: "Paso 3 • Revisión, gramática y descarga",
+        step3Title: "Revisar la grabación",
         transcriptLabel: "Transcripción automática en vivo (solo lectura)",
         audioPlaybackLabel: "Reproducción de audio (audio)",
         noRecordingYet: "Sin grabación todavía",
@@ -1502,7 +1491,7 @@
         student2Label: "生徒 2 の氏名",
         swapBtn: "話者の順番を入れ替える",
         dialectLabel: "言語・地域設定",
-        step2Title: "ステップ 2 • 録音とリアルタイム文字起こし",
+        step2Title: "録音ワークスペース",
         noiseLabel: "教室の雑音抑制",
         noiseOn: "オン",
         noiseOff: "オフ",
@@ -1512,7 +1501,7 @@
         startBtn: "録音開始",
         stopBtn: "停止",
         clearBtn: "クリア",
-        step3Title: "ステップ 3 • 確認・文法フィードバック・ダウンロード",
+        step3Title: "録音を確認",
         transcriptLabel: "自動リアルタイム文字起こし（読み取り専用）",
         audioPlaybackLabel: "音声再生 (audio)",
         noRecordingYet: "録音データなし",
@@ -1638,7 +1627,7 @@
         student2Label: "학생 2 이름",
         swapBtn: "발화 순서 바꾸기",
         dialectLabel: "목표 방언 / 언어 설정",
-        step2Title: "2단계 • 녹음 및 실시간 받아쓰기",
+        step2Title: "녹음 작업 공간",
         noiseLabel: "교실 배경 소음 억제",
         noiseOn: "켜짐",
         noiseOff: "꺼짐",
@@ -1648,7 +1637,7 @@
         startBtn: "녹음 시작",
         stopBtn: "중지",
         clearBtn: "지우기",
-        step3Title: "3단계 • 검토, 문법 피드백 및 다운로드",
+        step3Title: "녹음 확인",
         transcriptLabel: "자동 실시간 받아쓰기 (읽기 전용)",
         audioPlaybackLabel: "오디오 재생 (audio)",
         noRecordingYet: "아직 녹음 없음",
@@ -2666,6 +2655,482 @@
     "packet-f2-u6-09": "Optional oral review: describe shops and where they are located.",
     "packet-f2-u6-10": "Present a Francophone town center and locate its major shops."
 };
+    // Human-authored translations and short French models, keyed to the exact curriculum task.
+    const FRENCH_TASK_SUPPORT = {
+  "packet-f1-u1-01": [
+    "Introduce yourself: give your first name, your nationality, and one other detail about your identity.",
+    "Je m’appelle Alex. Je suis américain. Je suis élève."
+  ],
+  "packet-f1-u1-02": [
+    "Describe two jobs or occupations of people you know. Say who each person is and what their job is.",
+    "Mon père est médecin. Mon amie est professeure."
+  ],
+  "packet-f1-u1-03": [
+    "Introduce yourself using je suis (I am), then describe someone else using il est or elle est (he/she is).",
+    "Je suis élève. Elle est française."
+  ],
+  "packet-f1-u1-04": [
+    "Describe yourself and a classmate using two adjectives. Pay attention to adjective agreement.",
+    "Je suis calme et sérieux. Mon amie est gentille et sportive."
+  ],
+  "packet-f1-u1-05": [
+    "Say which activities you like doing and explain why. Use j’aime + an infinitive and parce que (because).",
+    "J’aime écouter de la musique parce que c’est amusant. J’aime aussi danser."
+  ],
+  "packet-f1-u1-06": [
+    "Talk about two activities you like and one you do not like. Use j’aime and je n’aime pas.",
+    "J’aime chanter et dessiner. Je n’aime pas danser."
+  ],
+  "packet-f1-u1-07": [
+    "Ask two questions using question words such as où (where), quand (when), comment (how), qui (who), or pourquoi (why).",
+    "Où habites-tu ? Pourquoi aimes-tu le sport ?"
+  ],
+  "packet-f1-u1-08": [
+    "Ask the same question in two different ways, then answer it. Try a question with est-ce que and one with rising intonation.",
+    "Tu aimes le sport ? Est-ce que tu aimes le sport ? Oui, j’aime le sport."
+  ],
+  "packet-f1-u1-09": [
+    "Share one idea about identity or languages in Quebec, using something you learned from your packet.",
+    "Au Québec, beaucoup de personnes parlent français. [Ajoute une information de ton cahier.]"
+  ],
+  "packet-f1-u1-10": [
+    "Present your identity card: explain who you are, what you like, and ask the audience a question.",
+    "Je m’appelle Alex. Je suis élève. J’aime le dessin. Et vous, qu’est-ce que vous aimez ?"
+  ],
+  "packet-f1-u2-01": [
+    "Name at least three school supplies and ask what something is. Use Qu’est-ce que c’est ? (What is it?) and C’est un/une… (It is a…).",
+    "C’est un stylo. C’est une règle. C’est un cahier. Qu’est-ce que c’est ?"
+  ],
+  "packet-f1-u2-02": [
+    "Describe what is in your classroom. Use il y a (there is/are) with un, une and des for classroom objects.",
+    "Il y a un tableau, une porte et des chaises."
+  ],
+  "packet-f1-u2-03": [
+    "Give the prices of two objects and say what is not in your bag. Use ne… pas de for the missing item.",
+    "Le stylo coûte deux euros. Le cahier coûte trois euros. Dans mon sac, il n’y a pas de règle."
+  ],
+  "packet-f1-u2-04": [
+    "Name two school subjects and give your opinion about them. Use j’aime or je n’aime pas, and add a reason if you can.",
+    "J’aime les maths. Je n’aime pas l’histoire parce que c’est difficile."
+  ],
+  "packet-f1-u2-05": [
+    "Say what you like and prefer at school. Use the definite articles le, la, l’ or les before subjects or activities.",
+    "J’aime la musique et l’histoire, mais je préfère les maths."
+  ],
+  "packet-f1-u2-06": [
+    "Give the times of two activities in your school day. Use à + time to say when each activity happens.",
+    "À huit heures, j’étudie le français. À midi, je mange."
+  ],
+  "packet-f1-u2-07": [
+    "Present your schedule using the official 24-hour clock (for example, 14 h 30 rather than 2:30 p.m.).",
+    "À huit heures, j’ai cours de maths. À quatorze heures trente, j’ai cours de français."
+  ],
+  "packet-f1-u2-08": [
+    "Optional speaking review: summarize your school subjects, supplies and timetable. Give an example of each.",
+    "J’ai un cahier et des stylos. J’aime le français. À neuf heures, j’ai anglais."
+  ],
+  "packet-f1-u2-09": [
+    "Present two places or people in your high school and explain who an object belongs to. Use à + a person for ownership.",
+    "Voici la bibliothèque et le professeur. Le livre est à Marie."
+  ],
+  "packet-f1-u2-10": [
+    "Describe two things you do at school using present-tense -ER verbs. Choose verbs such as étudier, parler or écouter.",
+    "J’étudie les maths. Je parle français en classe."
+  ],
+  "packet-f1-u2-11": [
+    "Compare your school activities with those of classmates. Use two conjugated -ER forms and one negative sentence.",
+    "Je travaille en classe. Mes amis travaillent aussi, mais ils n’écoutent pas de musique."
+  ],
+  "packet-f1-u2-12": [
+    "Optional speaking review: introduce your high school and explain what you do during the day.",
+    "Mon lycée est grand. Le matin, j’étudie le français. À midi, je mange avec mes amis."
+  ],
+  "packet-f1-u2-13": [
+    "Introduce school life to a pen pal. Cover school subjects, your timetable, school locations and activities.",
+    "Bonjour ! J’aime les maths. À dix heures, j’ai français. À midi, je mange à la cantine. Je travaille à la bibliothèque."
+  ],
+  "packet-f1-u3-01": [
+    "Introduce at least three family members and explain their relationships to you or to each other.",
+    "Voici ma mère, mon père et ma sœur. Ma sœur est la fille de mes parents."
+  ],
+  "packet-f1-u3-02": [
+    "Say how many brothers, sisters or pets you have. Use avoir (to have) or ne… pas de to say you have none.",
+    "J’ai deux frères et une sœur. Je n’ai pas de chat."
+  ],
+  "packet-f1-u3-03": [
+    "Introduce your family using three different possessive adjectives, such as mon, ma and mes.",
+    "Mon père est gentil. Ma mère est sportive. Mes frères sont élèves."
+  ],
+  "packet-f1-u3-04": [
+    "Describe another person’s family using possessives such as son, sa, ses, notre or leurs.",
+    "Marie habite avec sa mère, son père et ses deux frères."
+  ],
+  "packet-f1-u3-05": [
+    "Describe two people using être and avoir. Include personality, hair or eye details.",
+    "Mon frère est drôle. Il a les cheveux bruns. Ma sœur est calme. Elle a les yeux verts."
+  ],
+  "packet-f1-u3-06": [
+    "Give a tour of your home. Name three rooms and an activity you do in one of them.",
+    "Voici la cuisine, le salon et ma chambre. Je regarde la télé dans le salon."
+  ],
+  "packet-f1-u3-07": [
+    "Optional speaking review: introduce your family and your home.",
+    "J’habite avec mes parents. Il y a deux chambres et une cuisine."
+  ],
+  "packet-f1-u3-08": [
+    "Ask two questions about family or housing and answer in complete sentences.",
+    "A : Tu as des frères ? B : Oui, j’ai un frère. A : Tu habites où ? B : J’habite dans un appartement."
+  ],
+  "packet-f1-u3-09": [
+    "Describe your home using il y a (there is/are) and il n’y a pas de (there is/are no).",
+    "Il y a trois chambres dans ma maison. Il n’y a pas de jardin."
+  ],
+  "packet-f1-u3-10": [
+    "Share three facts about your family or home and explain one preference.",
+    "J’ai une sœur. J’habite dans une maison. Il y a un jardin. J’aime ma chambre parce qu’elle est calme."
+  ],
+  "packet-f1-u3-11": [
+    "Optional speaking review: explain two things from your family album. Use your own album details.",
+    "Voici ma mère sur cette photo. Ici, c’est mon frère avec notre chien."
+  ],
+  "packet-f1-u3-12": [
+    "Present your family album and the floor plan of your home to a classmate. Point out family members and rooms.",
+    "Voici mes parents sur la photo. Sur le plan, il y a le salon à côté de la cuisine. Voici ma chambre."
+  ],
+  "packet-f2-u4-01": [
+    "Name meals and drinks, and say whether you are hungry or thirsty. Use avoir faim or avoir soif.",
+    "Au petit déjeuner, je prends du thé. J’ai faim et j’ai soif."
+  ],
+  "packet-f2-u4-02": [
+    "Present two foods from a market and explain what you like.",
+    "Au marché, il y a des pommes et des tomates. J’aime les pommes parce qu’elles sont bonnes."
+  ],
+  "packet-f2-u4-03": [
+    "Say what you eat and drink using the partitive articles du, de la, de l’ or des.",
+    "Je mange du pain, de la salade et des fruits. Je bois de l’eau."
+  ],
+  "packet-f2-u4-04": [
+    "Describe what you eat and drink throughout a typical day. Organize by meal.",
+    "Le matin, je bois du lait. À midi, je mange du riz. Le soir, je mange de la soupe."
+  ],
+  "packet-f2-u4-05": [
+    "Explain what you choose or have for a meal. Use prendre or choisir.",
+    "Pour le déjeuner, je prends un sandwich et je choisis une salade."
+  ],
+  "packet-f2-u4-06": [
+    "Say where you are going to go and what you are going to eat soon. Use aller + infinitive (near future).",
+    "Je vais aller au café. Je vais manger un sandwich."
+  ],
+  "packet-f2-u4-07": [
+    "Optional speaking review: summarize foods and eating habits from the unit.",
+    "Je mange des fruits tous les jours. Je bois de l’eau et je prends du pain le matin."
+  ],
+  "packet-f2-u4-08": [
+    "Role-play a café conversation: politely order a drink and a dish. Use je voudrais and s’il vous plaît.",
+    "A : Bonjour, vous désirez ? B : Je voudrais une soupe et un thé, s’il vous plaît. A : Bien sûr."
+  ],
+  "packet-f2-u4-09": [
+    "Present two menu choices and give their prices.",
+    "La salade coûte six euros. Le sandwich coûte huit euros."
+  ],
+  "packet-f2-u4-10": [
+    "Name two foods you do not eat or never eat. Use ne… pas or ne… jamais.",
+    "Je ne mange pas de viande. Je ne mange jamais de poisson."
+  ],
+  "packet-f2-u4-11": [
+    "Explain what you do not eat or who is absent from a meal. Use ne… rien (nothing) or ne… personne (nobody).",
+    "Je ne mange rien ce matin. Je ne vois personne à table."
+  ],
+  "packet-f2-u4-12": [
+    "Describe one responsible food habit and explain why it matters.",
+    "J’achète des fruits locaux parce que c’est bon pour l’environnement."
+  ],
+  "packet-f2-u4-13": [
+    "Optional speaking review: explain how to order food and eat responsibly.",
+    "Au café, je voudrais une salade, s’il vous plaît. Je ne gaspille pas de nourriture."
+  ],
+  "packet-f2-u4-14": [
+    "Present the menu of your Francophone café and recommend one meal.",
+    "Dans mon café, nous proposons des crêpes et des salades. Je recommande la crêpe aux pommes avec un thé."
+  ],
+  "packet-f2-u5-01": [
+    "Name two sports you play and one activity you enjoy.",
+    "Je joue au tennis et au football. J’aime aussi lire."
+  ],
+  "packet-f2-u5-02": [
+    "Present an instrument or activity and say where you practice it.",
+    "Je joue du piano. Je pratique à la maison."
+  ],
+  "packet-f2-u5-03": [
+    "Explain where you go for leisure activities using au, à la, à l’ or aux.",
+    "Je vais au parc pour courir, à la piscine pour nager et aux courts de tennis pour jouer."
+  ],
+  "packet-f2-u5-04": [
+    "Talk about an activity you do with friends on the weekend.",
+    "Le samedi, je joue au basket avec mes amis au parc."
+  ],
+  "packet-f2-u5-05": [
+    "Say what you are going to do this weekend using aller + infinitive.",
+    "Ce week-end, je vais jouer au tennis et je vais regarder un film."
+  ],
+  "packet-f2-u5-06": [
+    "Optional speaking review: present your hobbies and your plans.",
+    "J’aime jouer de la guitare. Dimanche, je vais jouer avec mes amis."
+  ],
+  "packet-f2-u5-07": [
+    "Invite a friend to an activity, accept or decline politely, and ask a question.",
+    "A : Tu veux aller au cinéma ? B : Oui, avec plaisir ! À quelle heure ? A : À trois heures."
+  ],
+  "packet-f2-u5-08": [
+    "Describe clothes you wear in a particular situation. Name the situation and clothing items.",
+    "Pour faire du sport, je porte un tee-shirt, un short et des baskets."
+  ],
+  "packet-f2-u5-09": [
+    "Describe the weather and explain which clothes you are going to wear.",
+    "Il fait froid et il neige. Je vais porter un manteau et des gants."
+  ],
+  "packet-f2-u5-10": [
+    "Ask two questions using quel, quelle, quels or quelles. Match the form to the noun.",
+    "Quel sport préfères-tu ? Quelles activités aimes-tu ?"
+  ],
+  "packet-f2-u5-11": [
+    "Optional speaking review: explain your favorite activities and the weather.",
+    "J’aime nager quand il fait chaud. Quand il pleut, je préfère lire."
+  ],
+  "packet-f2-u5-12": [
+    "Present your favorite leisure activities and a weekend plan.",
+    "J’aime jouer au basket et écouter de la musique. Samedi, je vais aller au parc."
+  ],
+  "packet-f2-u6-01": [
+    "Name three shops and explain what you buy at each one.",
+    "À la boulangerie, j’achète du pain. À la pharmacie, j’achète du savon. Au marché, j’achète des fruits."
+  ],
+  "packet-f2-u6-02": [
+    "Describe purchases, their prices and the department where you find them.",
+    "Le pull coûte vingt euros au rayon vêtements. Les pommes coûtent trois euros au rayon fruits."
+  ],
+  "packet-f2-u6-03": [
+    "Say what you want to, can and must do in town. Use vouloir, pouvoir and devoir.",
+    "Je veux aller au cinéma. Je peux prendre le bus. Je dois acheter du pain."
+  ],
+  "packet-f2-u6-04": [
+    "Role-play a customer and salesperson in a store.",
+    "A : Bonjour, je cherche un pull. B : Quelle taille ? A : Taille M, s’il vous plaît. B : Voilà."
+  ],
+  "packet-f2-u6-05": [
+    "Optional speaking review: recount an outing to go shopping.",
+    "Je vais au marché avec ma mère. Nous achetons des légumes, puis nous allons à la boulangerie."
+  ],
+  "packet-f2-u6-06": [
+    "Explain one advantage or disadvantage of shopping online.",
+    "À mon avis, les achats en ligne sont pratiques parce qu’on peut acheter sans sortir."
+  ],
+  "packet-f2-u6-07": [
+    "Say what you sell, wait for, hear or lose in a town situation. Use vendre, attendre, entendre or perdre.",
+    "J’attends le bus devant la gare. J’entends les voitures dans la rue."
+  ],
+  "packet-f2-u6-08": [
+    "Describe where three stores are located on a map. Use location phrases such as next to or across from.",
+    "La pharmacie est près de la gare. La boulangerie est en face du café. Le marché est à côté de la banque."
+  ],
+  "packet-f2-u6-09": [
+    "Optional speaking review: describe shops and their locations.",
+    "Il y a une librairie près du parc et une pharmacie en face de la poste."
+  ],
+  "packet-f2-u6-10": [
+    "Present a Francophone town center and locate its main shops. Use the map or town you are studying.",
+    "Au centre-ville, il y a une place. La boulangerie est à côté du marché et la pharmacie est près de la mairie."
+  ],
+  "packet-f3-ec2u3-01": [
+    "Describe household chores you do and the ones you prefer.",
+    "Je fais la vaisselle tous les soirs, mais je préfère préparer le dîner."
+  ],
+  "packet-f3-ec2u3-02": [
+    "Explain when you do chores and negotiate how to share them.",
+    "A : Je fais la vaisselle le soir. Tu peux sortir les poubelles ? B : D’accord, mais tu passes l’aspirateur samedi."
+  ],
+  "packet-f3-ec2u3-03": [
+    "Explain what you want to do and what you can do to help. Use vouloir and pouvoir.",
+    "Je veux aider les familles du quartier. Je peux distribuer des repas le samedi."
+  ],
+  "packet-f3-ec2u3-04": [
+    "Suggest an activity and explain your choice using choisir or finir.",
+    "Je choisis de nettoyer le parc parce que j’aime travailler dehors. Nous finissons à midi."
+  ],
+  "packet-f3-ec2u3-05": [
+    "Optional speaking review: summarize your responsibilities and choices.",
+    "Je dois aider à la maison. Je choisis de faire les courses parce que c’est utile."
+  ],
+  "packet-f3-ec2u3-06": [
+    "Describe two qualities of a good volunteer.",
+    "Un bon bénévole est patient et responsable. Il sait écouter les autres."
+  ],
+  "packet-f3-ec2u3-07": [
+    "Propose one action to help your community.",
+    "Nous pouvons organiser une collecte de vêtements pour les familles du quartier."
+  ],
+  "packet-f3-ec2u3-08": [
+    "Ask a volunteer two questions using quel or qu’est-ce que.",
+    "Quelle association soutenez-vous ? Qu’est-ce que vous faites pour aider les familles ?"
+  ],
+  "packet-f3-ec2u3-09": [
+    "Explain where volunteers work and what they do.",
+    "Les bénévoles travaillent dans une banque alimentaire. Ils distribuent des repas aux familles."
+  ],
+  "packet-f3-ec2u3-10": [
+    "Connect ideas using qui, que or où in your presentation about volunteering.",
+    "Je connais une association qui aide les enfants. C’est un endroit où les bénévoles travaillent ensemble."
+  ],
+  "packet-f3-ec2u3-11": [
+    "Explain why you want to volunteer and give your opinion.",
+    "Je veux faire du bénévolat parce que je veux aider les autres. À mon avis, c’est important pour la communauté."
+  ],
+  "packet-f3-ec2u3-12": [
+    "Optional speaking review: defend an idea about volunteering with a reason.",
+    "Je pense que les jeunes devraient faire du bénévolat parce qu’ils peuvent apprendre à travailler en équipe."
+  ],
+  "packet-f3-ec2u3-13": [
+    "Introduce yourself to an organization and explain why it should choose you.",
+    "Bonjour, je suis élève et je suis responsable. Je peux aider les enfants avec leurs devoirs. Je suis disponible le samedi."
+  ],
+  "packet-f3-ec2u5-01": [
+    "Present two habits you have to stay healthy.",
+    "Je dors huit heures par nuit et je fais du sport régulièrement."
+  ],
+  "packet-f3-ec2u5-02": [
+    "Explain an eating habit using trop (too much) or pas assez (not enough).",
+    "Je mange trop de sucre et je ne bois pas assez d’eau."
+  ],
+  "packet-f3-ec2u5-03": [
+    "Give two general tips using il est important de or pour + infinitive.",
+    "Il est important de dormir suffisamment. Pour rester en forme, il faut faire du sport."
+  ],
+  "packet-f3-ec2u5-04": [
+    "Present one statistic or survey result about health. Use a real figure from the assigned source.",
+    "Selon le sondage, [nombre] pour cent des élèves dorment moins de huit heures. [Utilise le vrai chiffre.]"
+  ],
+  "packet-f3-ec2u5-05": [
+    "Optional speaking review: summarize one health habit and one piece of advice.",
+    "Je bois de l’eau tous les jours. Il est important de dormir suffisamment."
+  ],
+  "packet-f3-ec2u5-06": [
+    "Name two body parts and explain where you hurt. Use avoir mal à (to have pain in).",
+    "J’ai mal à la tête et au dos."
+  ],
+  "packet-f3-ec2u5-07": [
+    "Role-play a dialogue about symptoms of an illness.",
+    "A : Qu’est-ce qui ne va pas ? B : J’ai mal à la gorge et je tousse. A : Depuis quand ? B : Depuis hier."
+  ],
+  "packet-f3-ec2u5-08": [
+    "Give two direct tips to someone who does not feel well. Try the imperative.",
+    "Repose-toi et bois de l’eau."
+  ],
+  "packet-f3-ec2u5-09": [
+    "Present one source of stress and one way to feel better.",
+    "Les examens me stressent. Pour me sentir mieux, je fais une promenade."
+  ],
+  "packet-f3-ec2u5-10": [
+    "Describe three steps of your daily routine. Use reflexive verbs.",
+    "Je me réveille à sept heures. Je me douche, puis je m’habille."
+  ],
+  "packet-f3-ec2u5-11": [
+    "Explain one screen-related habit and give your opinion.",
+    "Je regarde mon téléphone avant de dormir. À mon avis, je devrais réduire mon temps d’écran."
+  ],
+  "packet-f3-ec2u5-12": [
+    "Optional speaking review: defend a proposal to reduce screen time.",
+    "Je propose de laisser les téléphones hors de la chambre parce que cela aide à mieux dormir."
+  ],
+  "packet-f3-ec2u5-13": [
+    "Present concrete health tips for teenagers.",
+    "Pour rester en bonne santé, dormez suffisamment, mangez des repas équilibrés et faites du sport régulièrement."
+  ],
+  "packet-f3-ec2u6-01": [
+    "Present a destination and describe its geographical location.",
+    "Je voudrais visiter Dakar, une ville située au Sénégal, au bord de l’océan Atlantique."
+  ],
+  "packet-f3-ec2u6-02": [
+    "Describe the climate of a place and explain why you want to visit it.",
+    "À Montréal, il fait froid en hiver. Je veux visiter la ville pour découvrir sa culture."
+  ],
+  "packet-f3-ec2u6-03": [
+    "Say what you will do during a trip using two simple-future verb forms.",
+    "J’irai au Sénégal et je ferai du bénévolat avec une association."
+  ],
+  "packet-f3-ec2u6-04": [
+    "Present an alternative travel experience, such as volunteering or staying with a host family.",
+    "Je voudrais vivre chez une famille d’accueil pour découvrir ses traditions et pratiquer le français."
+  ],
+  "packet-f3-ec2u6-05": [
+    "Optional speaking review: present your travel plan and explain its cultural value.",
+    "Je voudrais visiter le Québec pour parler français et découvrir les traditions locales."
+  ],
+  "packet-f3-ec2u6-06": [
+    "Explain what you need to prepare and put in your suitcase.",
+    "Je dois préparer mon passeport et mettre des vêtements chauds dans ma valise."
+  ],
+  "packet-f3-ec2u6-07": [
+    "Answer a travel question by replacing a noun with le, la or les (direct object pronouns).",
+    "A : Tu prépares ta valise ? B : Oui, je la prépare ce soir."
+  ],
+  "packet-f3-ec2u6-08": [
+    "Role-play a scene at the airport and use y to refer back to a place.",
+    "A : Vous allez à la porte 12 ? B : Oui, j’y vais maintenant."
+  ],
+  "packet-f3-ec2u6-09": [
+    "Compare two accommodation options and choose one. Give a reason.",
+    "L’auberge est moins chère que l’hôtel. Je choisis l’auberge parce que je veux rencontrer d’autres voyageurs."
+  ],
+  "packet-f3-ec2u6-10": [
+    "Say three things you will do on your trip using the simple future.",
+    "Je visiterai le musée, je rencontrerai des habitants et je goûterai des spécialités locales."
+  ],
+  "packet-f3-ec2u6-11": [
+    "Give two tips for respecting the people of a country you visit.",
+    "Il faut respecter les coutumes locales. Apprenez quelques mots de la langue du pays."
+  ],
+  "packet-f3-ec2u6-12": [
+    "Optional speaking review: explain what distinguishes a tourist from a traveler.",
+    "Un touriste visite souvent les monuments, tandis qu’un voyageur peut chercher à découvrir la vie quotidienne des habitants."
+  ],
+  "packet-f3-ec2u6-13": [
+    "Present your travel project and explain why you deserve a scholarship.",
+    "Je voudrais participer à un projet au Sénégal. J’aiderai une association locale et je pratiquerai le français. Cette bourse me permettra de réaliser ce projet."
+  ],
+  "f1-greeting": [
+    "Introduce yourself. Greet someone, give your first name, ask how they are, and end the conversation politely.",
+    "A : Bonjour ! Je m’appelle Alex. Comment ça va ? B : Ça va bien, merci. Et toi ? A : Très bien. Au revoir !"
+  ],
+  "f1-calendar": [
+    "Say what day it is and give one important date. Ask a question using quand (when) or quelle (which/what).",
+    "Aujourd’hui, c’est lundi. Mon anniversaire est le 14 mai. Quelle est la date de ton anniversaire ?"
+  ],
+  "chef-exit-1": [
+    "Explain how you prepare a simple dish (sandwich, salad, pasta or cereal). Give four steps with four different sequencing connectors and four different -ER verbs. Speak for 45 seconds.",
+    "D’abord, je lave les tomates. Ensuite, je coupe le concombre. Puis, je mélange les légumes. Enfin, j’ajoute de l’huile."
+  ],
+  "chef-exit-2": [
+    "Lina asks, “What do you like to cook?” Write a 60–80-word comment. Cite her blog twice with Selon or D’après and line numbers. Give two opinions with Je pense que or À mon avis and parce que. Include one negative sentence. Use the blog in your packet; speaking here is optional rehearsal.",
+    "Salut Lina ! Selon ton blog, [idée réelle] (ligne …). D’après ton blog, [autre idée réelle] (ligne …). Je pense que … parce que … À mon avis, … parce que … Je ne … jamais …"
+  ],
+  "chef-exit-3": [
+    "Write a 60–80-word draft recipe for a simple dish. Include four connectors (d’abord, ensuite, puis, enfin), one opinion, one negative sentence, one near-future expression and one possessive adjective. Speaking here is optional rehearsal.",
+    "D’abord, je lave mes légumes. Ensuite, je coupe les tomates. Puis, je mélange la salade. Enfin, j’ajoute du citron. Je ne mets pas de sucre. À mon avis, c’est délicieux. Demain, je vais préparer cette salade."
+  ],
+  "fr-free": [
+    "Speak about a topic of your choice. Express at least two understandable ideas and give details. No specific verb tense is required.",
+    "Je voudrais parler de la musique. J’aime écouter du jazz parce que c’est calme. J’écoute aussi de la musique avec mes amis."
+  ]
+};
+    function frenchTaskSupport(task, mode) {
+      if(!task || !FRENCH_TASK_SUPPORT[task.id]) return null;
+      const [english,model]=FRENCH_TASK_SUPPORT[task.id];
+      const dialogue=/^A\s*:/.test(model);
+      const note=task.mode==='writing'?'Planning example only — the written assignment still has its own length and source requirements.':
+        dialogue?(mode==='pair'?'Take turns as A and B. Change the example details and add your own ideas.':'Practice both roles or rehearse your own part. Change the example details.'):
+        mode==='pair'?'Take turns giving your own responses. Ask a relevant follow-up question when the task calls for one.':'Use the example to plan your own response. Change the details and add your own ideas.';
+      return {english,model,note};
+    }
     const FRENCH_QUICK_TASKS = [
       {id:'f1-greeting',course:'French 1',curriculumUnit:'f1-pre',unit:'salutations',title:'Bonjour ! Fais connaissance',prompt:'Présente-toi. Salue une personne, dis ton prénom, demande comment elle va et termine la conversation poliment.',goal:'Use a greeting, a question and a polite goodbye.',required:['salutations'],bank:['Bonjour !','Salut !','Je m’appelle…','Comment ça va ?','Ça va bien, merci.','Et toi ?','Au revoir !']},
       {id:'f1-calendar',course:'French 1',curriculumUnit:'f1-pre',unit:'questions',title:'Le calendrier',prompt:'Dis quel jour nous sommes et présente une date importante. Pose une question avec quand ou quelle.',goal:'Say dates and use a question word.',required:['questions'],bank:['Aujourd’hui, c’est…','Nous sommes lundi.','Mon anniversaire est le…','Quelle est la date ?','C’est quand ?']},
@@ -3548,19 +4013,7 @@
                   </div>
                 </div>
 
-                <!-- Live Recording Status Badge + MM:SS Timer -->
-                <div class="flex items-center gap-3 self-start sm:self-center bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200/90">
-                  <span
-                    id="${this.p}-statusBadge"
-                    class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700"
-                  >
-                    <span id="${this.p}-statusDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
-                    <span id="${this.p}-statusBadgeText">${t('readyBadge')}</span>
-                  </span>
-                  <div id="${this.p}-timer" class="font-mono text-lg sm:text-xl font-extrabold text-slate-900 tracking-wider">
-                    00:00
-                  </div>
-                </div>
+
               </div>
             </div>
 
@@ -3589,7 +4042,7 @@
                 </svg>
               </div><p class="text-sm text-slate-600"><span id="${this.p}-quickDesc">Choisis ton niveau, ton unité, puis le jour du cahier. La consigne orale apparaît automatiquement : zéro texte à saisir.</span></p>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3"><label class="text-xs font-bold text-slate-700"><span id="${this.p}-quickCourseLabel">Course</span><select id="${this.p}-quickCourse" class="mt-1.5 w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-white"><option value="French 1">Français 1 / French 1</option><option value="French 2">Français 2 / French 2</option><option value="French 3">Français 3 / French 3</option><option value="Production libre">Production libre / Free speaking</option></select></label><label class="text-xs font-bold text-slate-700"><span id="${this.p}-quickUnitLabel">Textbook unit</span><select id="${this.p}-quickUnit" class="mt-1.5 w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-white"></select></label><label class="text-xs font-bold text-slate-700"><span id="${this.p}-quickTaskLabel">Jour du cahier</span><select id="${this.p}-quickTask" class="mt-1.5 w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-white"></select></label></div>
-              <div class="student-mission-card rounded-xl" role="region" aria-label="Your task: French and English directions" aria-live="polite"><div class="student-mission-heading">🎯 TA MISSION · YOUR TASK</div><p id="${this.p}-missionText" class="student-mission-fr" lang="fr"></p><div class="student-mission-en" lang="en"><strong>English · What to do</strong><p id="${this.p}-missionEnglish"></p></div><p id="${this.p}-missionGoal" class="mt-3 text-sm font-semibold text-slate-700"></p><p id="${this.p}-packetStatus" class="mt-2 text-xs font-semibold text-blue-800"></p></div>
+              <div class="student-mission-card rounded-xl" role="region" aria-label="Your task: French and English directions" aria-live="polite"><div class="student-mission-heading">🎯 TA MISSION · YOUR TASK</div><p id="${this.p}-missionText" class="student-mission-fr" lang="fr"></p><div class="student-mission-en" lang="en"><strong>English · What to do</strong><p id="${this.p}-missionEnglish"></p></div><p id="${this.p}-missionGoal" class="mt-3 text-sm font-semibold text-slate-700"></p><p id="${this.p}-packetStatus" class="mt-2 text-xs font-semibold text-blue-800"></p><details id="${this.p}-missionModelDetails" class="mission-model" hidden><summary>Modèle · Example response</summary><p id="${this.p}-missionModel" lang="fr" class="mission-model-text"></p><p id="${this.p}-missionModelNote" lang="en" class="mission-model-note"></p></details></div>
               <button type="button" id="${this.p}-frenchDrawerToggle" aria-expanded="false" class="w-full flex justify-between items-center text-left rounded-xl bg-slate-900 text-white px-4 py-3 font-bold text-sm"><span>🗣️ Ma boîte à outils · Un petit coup de pouce !</span><span id="${this.p}-frenchDrawerChevron">＋</span></button>
               <div id="${this.p}-frenchDrawer" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-3"><p id="${this.p}-coachIntro" class="text-xs text-slate-600">Use these starters to plan your own sentences. These are examples, not automatic answers.</p><div id="${this.p}-frenchCoachTabs" class="flex gap-1.5 flex-wrap"></div><div id="${this.p}-frenchCoachPhrases" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div><p id="${this.p}-coachFootnote" class="text-xs text-slate-500">Tap the speaker icon to hear a model. Speech playback depends on your browser's installed French voice.</p></div>
               <p id="${this.p}-quickCustomHint" class="text-xs text-slate-500">Need a custom assignment or different period? Open optional assignment details below.</p>
@@ -3664,7 +4117,7 @@
               <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
                 <div id="${this.p}-student1Wrap" class="md:col-span-5">
                   <label for="${this.p}-student1Input" class="block text-xs font-bold text-slate-700 mb-1.5">
-                    <span id="${this.p}-student1Label">${t('student1Label')}</span> ${this.cfg.id === 'french' ? '<span class="text-rose-600">*</span>' : '<span class="text-slate-400 text-xs">(optional)</span>'}
+                    <span id="${this.p}-student1Label">${t('student1Label')}</span> <span class="text-rose-600" aria-label="required">*</span>
                   </label>
                   <input
                     type="text"
@@ -3676,7 +4129,7 @@
 
                 <div id="${this.p}-student2Wrap" class="hidden md:col-span-4">
                   <label for="${this.p}-student2Input" class="block text-xs font-bold text-slate-700 mb-1.5">
-                    <span id="${this.p}-student2Label">${t('student2Label')}</span> ${this.cfg.id === 'french' ? '<span class="text-rose-600">*</span>' : '<span class="text-slate-400 text-xs">(optional)</span>'}
+                    <span id="${this.p}-student2Label">${t('student2Label')}</span> <span class="text-rose-600" aria-label="required">*</span>
                   </label>
                   <input
                     type="text"
@@ -3697,18 +4150,6 @@
                     ${dialectOptions}
                   </select>
                 </div>
-              </div>
-
-              <!-- Swap Speaker Order Button (Pair Mode Only) -->
-              <div id="${this.p}-swapRow" class="hidden">
-                <button
-                  type="button"
-                  id="${this.p}-swapBtn"
-                  class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs inline-flex items-center gap-1.5 transition"
-                >
-                  <span>⇄</span>
-                  <span id="${this.p}-swapBtnText">${t('swapBtn')}</span>
-                </button>
               </div>
 
               ${icBoostHTML}
@@ -3750,8 +4191,8 @@
 
             </div></details>
 
-            <!-- STEP 2: Recording & Live Transcription -->
-            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-sm space-y-5">
+            <!-- Unified recording, review and submission workspace -->
+            <div id="${this.p}-recordingWorkspace" class="bg-white rounded-2xl p-4 sm:p-6 border-2 border-blue-200 shadow-sm space-y-4 scroll-mt-36">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <h2 id="${this.p}-step2Title" class="text-base sm:text-lg font-extrabold text-slate-900">
                   ${t('step2Title')}
@@ -3765,6 +4206,59 @@
                 >
                   <span id="${this.p}-noiseDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
                   <span id="${this.p}-noiseText">${t('noiseLabel')}: ${t('noiseOn')}</span>
+                </button>
+              </div>
+
+                <!-- Live Recording Status Badge + MM:SS Timer -->
+                <div class="flex items-center gap-3 self-start sm:self-center bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200/90">
+                  <span
+                    id="${this.p}-statusBadge"
+                    class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700"
+                  >
+                    <span id="${this.p}-statusDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+                    <span id="${this.p}-statusBadgeText">${t('readyBadge')}</span>
+                  </span>
+                  <div id="${this.p}-timer" class="font-mono text-lg sm:text-xl font-extrabold text-slate-900 tracking-wider">
+                    00:00
+                  </div>
+                </div>
+              <div class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 space-y-2">
+                <div class="flex flex-wrap items-center gap-3">
+                  <button id="${this.p}-micTestBtn" type="button" class="rounded-lg bg-white border border-slate-300 px-3 py-2 text-xs font-bold text-slate-800 hover:bg-blue-50">🎚️ <span id="${this.p}-micTestLabel">${t('micTestBtn')}</span></button>
+                  <span id="${this.p}-micStatus" role="status" class="text-xs text-slate-600">${t('micHeading')}</span>
+                </div>
+                <div class="h-2 bg-slate-200 rounded-full overflow-hidden" role="meter" aria-label="Microphone input level"><div id="${this.p}-micMeter" class="h-full rounded-full bg-emerald-500 transition-[width] duration-150" style="width:0%"></div></div>
+              </div>
+              <!-- Primary Control Buttons: Start, Stop, Clear -->
+              <div class="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  id="${this.p}-startBtn"
+                  class="px-5 py-3 rounded-xl ${this.cfg.primaryBtnClass} text-white font-bold text-sm shadow-sm hover:shadow inline-flex items-center gap-2 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <span>🎙️</span>
+                  <span id="${this.p}-startBtnText">${t('startBtn')}</span>
+                </button>
+
+                <button type="button" id="${this.p}-pauseBtn" disabled class="px-5 py-3 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 font-bold text-sm inline-flex gap-2 items-center disabled:opacity-40 disabled:cursor-not-allowed">⏸️ <span id="${this.p}-pauseBtnText">${t('pauseBtn')}</span></button>
+
+                <button
+                  type="button"
+                  id="${this.p}-stopBtn"
+                  disabled
+                  class="px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-sm inline-flex items-center gap-2 transition disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  <span>⏹️</span>
+                  <span id="${this.p}-stopBtnText">${t('stopBtn')}</span>
+                </button>
+
+                <button
+                  type="button"
+                  id="${this.p}-clearBtn"
+                  class="px-4 py-3 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-sm inline-flex items-center gap-2 transition"
+                >
+                  <span>🗑️</span>
+                  <span id="${this.p}-clearBtnText">${t('clearBtn')}</span>
                 </button>
               </div>
 
@@ -3810,51 +4304,31 @@
                 </div>
               </div>
 
-              <div class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 space-y-2">
-                <div class="flex flex-wrap items-center gap-3">
-                  <button id="${this.p}-micTestBtn" type="button" class="rounded-lg bg-white border border-slate-300 px-3 py-2 text-xs font-bold text-slate-800 hover:bg-blue-50">🎚️ <span id="${this.p}-micTestLabel">${t('micTestBtn')}</span></button>
-                  <span id="${this.p}-micStatus" role="status" class="text-xs text-slate-600">${t('micHeading')}</span>
-                </div>
-                <div class="h-2 bg-slate-200 rounded-full overflow-hidden" role="meter" aria-label="Microphone input level"><div id="${this.p}-micMeter" class="h-full rounded-full bg-emerald-500 transition-[width] duration-150" style="width:0%"></div></div>
-              </div>
               <div id="${this.p}-participationPanel" class="hidden rounded-xl bg-blue-50/60 border border-blue-200 p-4 space-y-2" aria-live="polite">
                 <h3 id="${this.p}-participationHeading" class="text-xs font-extrabold text-[#164b9b]">${t('participationHeading')}</h3>
                 <div class="grid grid-cols-2 gap-3 text-xs text-slate-800"><div><span id="${this.p}-shareName1">Student 1</span><div id="${this.p}-shareTime1" class="font-bold">00:00 • 0%</div></div><div><span id="${this.p}-shareName2">Student 2</span><div id="${this.p}-shareTime2" class="font-bold">00:00 • 0%</div></div></div>
                 <div class="flex h-2 rounded-full bg-slate-200 overflow-hidden"><div id="${this.p}-shareBar1" class="bg-blue-600" style="width:50%"></div><div id="${this.p}-shareBar2" class="bg-amber-500" style="width:50%"></div></div>
               </div>
-              <!-- Primary Control Buttons: Start, Stop, Clear -->
-              <div class="flex flex-wrap items-center gap-3">
+              <!-- Swap Speaker Order Button (Pair Mode Only) -->
+              <div id="${this.p}-swapRow" class="hidden">
                 <button
                   type="button"
-                  id="${this.p}-startBtn"
-                  class="px-5 py-3 rounded-xl ${this.cfg.primaryBtnClass} text-white font-bold text-sm shadow-sm hover:shadow inline-flex items-center gap-2 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                  id="${this.p}-swapBtn"
+                  class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs inline-flex items-center gap-1.5 transition"
                 >
-                  <span>🎙️</span>
-                  <span id="${this.p}-startBtnText">${t('startBtn')}</span>
-                </button>
-
-                <button type="button" id="${this.p}-pauseBtn" disabled class="px-5 py-3 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 font-bold text-sm inline-flex gap-2 items-center disabled:opacity-40 disabled:cursor-not-allowed">⏸️ <span id="${this.p}-pauseBtnText">${t('pauseBtn')}</span></button>
-
-                <button
-                  type="button"
-                  id="${this.p}-stopBtn"
-                  disabled
-                  class="px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-sm inline-flex items-center gap-2 transition disabled:opacity-40 disabled:cursor-not-allowed"
-                >
-                  <span>⏹️</span>
-                  <span id="${this.p}-stopBtnText">${t('stopBtn')}</span>
-                </button>
-
-                <button
-                  type="button"
-                  id="${this.p}-clearBtn"
-                  class="px-4 py-3 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-sm inline-flex items-center gap-2 transition"
-                >
-                  <span>🗑️</span>
-                  <span id="${this.p}-clearBtnText">${t('clearBtn')}</span>
+                  <span>⇄</span>
+                  <span id="${this.p}-swapBtnText">${t('swapBtn')}</span>
                 </button>
               </div>
 
+              <div id="${this.p}-retryWrap" class="hidden">                  <button
+                    type="button"
+                    id="${this.p}-reattemptBtn"
+                    class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs sm:text-sm shadow-sm shrink-0 inline-flex items-center gap-1.5 transition"
+                  >
+                    <span>🔄</span>
+                    <span id="${this.p}-reattemptBtnText">${t('reattemptBtn')}</span>
+                  </button></div>
               <!-- Dynamic Contextual Status Banner -->
               <div
                 id="${this.p}-statusBanner"
@@ -3863,11 +4337,7 @@
                 <span id="${this.p}-bannerIcon">ℹ️</span>
                 <span id="${this.p}-bannerText">${t('bannerInitial')}</span>
               </div>
-            </div>
-
-            <!-- STEP 3: Review, Grammar Feedback & Dual Download -->
-            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-sm space-y-5">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="border-t border-slate-200 pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <h2 id="${this.p}-step3Title" class="text-base sm:text-lg font-extrabold text-slate-900">
                   ${t('step3Title')}
                 </h2>
@@ -3903,93 +4373,39 @@
                     ${t('noRecordingYet')}
                   </span>
                 </div>
-                <audio id="${this.p}-audioPlayer" controls class="w-full h-10"></audio>
+                <audio id="${this.p}-audioPlayer" controls controlslist="nodownload" oncontextmenu="return false" class="w-full h-10"></audio>
               </div>
 
               <!-- French pair peer checklist: generated from the selected speaking task. -->
-              ${['french','spanish','chinese'].includes(this.cfg.id) ? `<section id="${this.p}-peerFeedbackSection" class="hidden rounded-2xl border border-blue-200 bg-[#fffdf8] p-4 sm:p-5 space-y-4 studio-enhancement" aria-label="Task-specific peer checklist">
+              <section id="${this.p}-peerFeedbackSection" class="hidden rounded-2xl border border-blue-200 bg-[#fffdf8] p-4 sm:p-5 space-y-4 studio-enhancement" aria-label="Task-specific peer checklist">
                 <div>
-                  <h3 class="text-base sm:text-lg font-extrabold text-[#17345b]">🤝 Partner Checklist <span class="text-sm font-semibold text-slate-600">· Easy Peer Feedback</span></h3>
-                  <p class="text-xs sm:text-sm text-slate-600 mt-1">Listen to your partner, then read the transcript. Check each true statement. Leave it blank if it is not true. For writing assignments, read the original writing.</p>
+                  <h3 class="text-base sm:text-lg font-extrabold text-[#17345b]">🤝 Required Peer Evaluation</h3>
+                  <p class="text-xs sm:text-sm text-slate-600 mt-1">Listen to the recording and review the transcript. Choose Yes or Not yet for every statement, then confirm your review. Honest feedback is required; all Yes answers are not required. For writing tasks, read the original writing too.</p>
                   <p class="text-xs text-amber-800 mt-2">If the computer gets a word wrong, do not count that as your partner’s mistake.</p>
                 </div>
                 <div id="${this.p}-peerTaskHeading" class="rounded-lg bg-blue-50 border border-blue-200 p-3 text-sm font-bold text-[#164b9b]"></div>
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                  ${[1,2].map(n => `<div class="rounded-xl border border-slate-200 bg-white p-3 space-y-3">
+                <div id="${this.p}-peerGrid" class="grid grid-cols-1 gap-3">
+                  ${[1,2].map(n => `<div id="${this.p}-peerCard${n}" class="rounded-xl border border-slate-200 bg-white p-3 space-y-3">
                     <h4 id="${this.p}-peerTitle${n}" class="font-bold text-sm text-[#164b9b]">Partner feedback</h4>
+                    <label id="${this.p}-peerNameWrap${n}" class="block text-sm font-semibold text-slate-800 hidden">Peer evaluator’s full name (required)
+                      <input id="${this.p}-peerName${n}" maxlength="100" autocomplete="off" class="mt-1 w-full rounded-lg border border-slate-300 p-2" placeholder="Classmate’s name" />
+                    </label>
                     <div id="${this.p}-peerChecks${n}" class="space-y-2" role="group" aria-label="Partner ${n} assessment checklist"></div>
                     <label class="block text-sm font-semibold text-slate-800" for="${this.p}-peerPraise${n}">🌟 What my partner did well</label>
                     <textarea id="${this.p}-peerPraise${n}" maxlength="400" rows="2" class="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm" placeholder="Ex. I understood your answers because you spoke clearly."></textarea>
                     <label class="block text-sm font-semibold text-slate-800" for="${this.p}-peerImprove${n}">💡 One thing my partner can improve</label>
                     <textarea id="${this.p}-peerImprove${n}" maxlength="400" rows="2" class="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm" placeholder="Ex. Add one more detail in your answer."></textarea>
+                    <label class="flex gap-2 items-start rounded-lg bg-blue-50 p-3 text-sm font-semibold"><input type="checkbox" id="${this.p}-peerConfirm${n}" class="mt-1 accent-blue-700" /> <span>I listened to the recording and completed this evaluation myself.</span></label>
                   </div>`).join('')}
                 </div>
-                <p class="text-xs font-medium text-[#164b9b]">Your checklist and comments will be included in the existing TXT download.</p>
-              </section>` : ''}
-
-              <!-- Automatic English Grammar & Speaking Feedback Loop (Shown After Stopping) -->
-              <div id="${this.p}-feedbackContainer" class="hidden space-y-4 pt-2">
-                <!-- Encouraging Summary Banner -->
-                <div class="rounded-2xl bg-gradient-to-r from-indigo-50 via-blue-50 to-emerald-50 border border-blue-200 p-4 sm:p-5">
-                  <div class="flex items-start gap-3">
-                    <span class="text-2xl">💡</span>
-                    <div>
-                      <h3 id="${this.p}-feedbackHeading" class="text-sm sm:text-base font-extrabold text-slate-900">
-                        ${t('feedbackHeading')}
-                      </h3>
-                      <p id="${this.p}-feedbackSummary" class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed"></p>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-xs text-slate-700 space-y-1">
-                  <p id="${this.p}-levelGuidance" class="font-semibold text-indigo-900"></p>
-                  <p id="${this.p}-feedbackDisclaimer">${t('feedbackDisclaimer')}</p>
-                </div>
-                ${['french','chinese','spanish'].includes(this.cfg.id) ? `<div id="${this.p}-requirementsWrap" class="hidden rounded-xl border border-blue-200 bg-white p-4 space-y-2">
-                  <h4 id="${this.p}-requirementsHeading" class="text-xs sm:text-sm font-extrabold text-[#164b9b]">${t('requirementsHeading')}</h4>
-                  <p class="text-xs text-slate-500">${this.cfg.id==='chinese'?'仅检查关键词；未识别不一定代表说错。':this.cfg.id==='spanish'?'Solo se buscan patrones; no detectado no significa incorrecto.':'Automatic pattern checks only. Not detected does not necessarily mean incorrect.'}</p>
-                  <div id="${this.p}-requirementsList" class="space-y-2"></div>
-                </div>` : ''}
-                <!-- Positive Strength Badges (Emerald Pills) -->
-                <div id="${this.p}-strengthsWrap" class="hidden space-y-2">
-                  <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">
-                    ✅ <span id="${this.p}-strengthsHeading">${t('strengthsHeading')}</span>
-                  </div>
-                  <div id="${this.p}-strengthsList" class="flex flex-wrap gap-2"></div>
-                </div>
-
-                <!-- Actionable Grammar / Structure Suggestion Cards -->
-                <div id="${this.p}-suggestionsWrap" class="hidden space-y-2.5">
-                  <div class="text-xs font-extrabold uppercase tracking-wider text-amber-800">
-                    🎯 <span id="${this.p}-suggestionsHeading">${t('suggestionsHeading')}</span>
-                  </div>
-                  <div id="${this.p}-suggestionsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-                </div>
-
-                <!-- Reattempt Recording Callout Box -->
-                <div class="rounded-2xl bg-amber-50/90 border border-amber-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div>
-                    <div id="${this.p}-reattemptBoxTitle" class="text-sm font-extrabold text-amber-950">
-                      ${t('reattemptBoxTitle')}
-                    </div>
-                    <p id="${this.p}-reattemptBoxDesc" class="text-xs text-amber-800 mt-0.5">
-                      ${t('reattemptBoxDesc')}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    id="${this.p}-reattemptBtn"
-                    class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs sm:text-sm shadow-sm shrink-0 inline-flex items-center gap-1.5 transition"
-                  >
-                    <span>🔄</span>
-                    <span id="${this.p}-reattemptBtnText">${t('reattemptBtn')}</span>
-                  </button>
-                </div>
-              </div>
+                <p class="text-xs font-medium text-[#164b9b]">Your checklist, evaluator name and optional comments are included in the TXT report.</p>
+              </section>
 
               <!-- Download Action Area -->
               <div class="pt-3 border-t border-slate-200 space-y-3">
+                <h3 class="font-bold text-slate-900">Download your submission</h3>
+                <p id="${this.p}-peerGateStatus" role="status" aria-live="polite" class="rounded-lg bg-amber-50 border border-amber-200 p-3 text-sm font-semibold text-amber-900">🔒 Record first, then complete peer evaluation.</p>
+                <p class="text-xs text-slate-500">To change the assignment, mode or student names after recording, clear the recording first.</p>
                 <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
                   <button
                     type="button"
@@ -4031,6 +4447,51 @@
                   <span id="${this.p}-downloadConfirmText">Files downloaded!</span>
                 </div>
               </div>
+
+              <!-- Automatic English Grammar & Speaking Feedback Loop (Shown After Stopping) -->
+              <div id="${this.p}-feedbackContainer" class="hidden space-y-4 pt-2">
+                <!-- Encouraging Summary Banner -->
+                <div class="rounded-2xl bg-gradient-to-r from-indigo-50 via-blue-50 to-emerald-50 border border-blue-200 p-4 sm:p-5">
+                  <div class="flex items-start gap-3">
+                    <span class="text-2xl">💡</span>
+                    <div>
+                      <h3 id="${this.p}-feedbackHeading" class="text-sm sm:text-base font-extrabold text-slate-900">
+                        ${t('feedbackHeading')}
+                      </h3>
+                      <p id="${this.p}-feedbackSummary" class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed"></p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-xs text-slate-700 space-y-1">
+                  <p id="${this.p}-levelGuidance" class="font-semibold text-indigo-900"></p>
+                  <p id="${this.p}-feedbackDisclaimer">${t('feedbackDisclaimer')}</p>
+                </div>
+                ${['french','chinese','spanish'].includes(this.cfg.id) ? `<div id="${this.p}-requirementsWrap" class="hidden rounded-xl border border-blue-200 bg-white p-4 space-y-2">
+                  <h4 id="${this.p}-requirementsHeading" class="text-xs sm:text-sm font-extrabold text-[#164b9b]">${t('requirementsHeading')}</h4>
+                  <p class="text-xs text-slate-500">${this.cfg.id==='chinese'?'仅检查关键词；未识别不一定代表说错。':this.cfg.id==='spanish'?'Solo se buscan patrones; no detectado no significa incorrecto.':'Automatic pattern checks only. Not detected does not necessarily mean incorrect.'}</p>
+                  <div id="${this.p}-requirementsList" class="space-y-2"></div>
+                </div>` : ''}
+                <!-- Positive Strength Badges (Emerald Pills) -->
+                <div id="${this.p}-strengthsWrap" class="hidden space-y-2">
+                  <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">
+                    ✅ <span id="${this.p}-strengthsHeading">${t('strengthsHeading')}</span>
+                  </div>
+                  <div id="${this.p}-strengthsList" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <!-- Actionable Grammar / Structure Suggestion Cards -->
+                <div id="${this.p}-suggestionsWrap" class="hidden space-y-2.5">
+                  <div class="text-xs font-extrabold uppercase tracking-wider text-amber-800">
+                    🎯 <span id="${this.p}-suggestionsHeading">${t('suggestionsHeading')}</span>
+                  </div>
+                  <div id="${this.p}-suggestionsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                </div>
+
+                <div class="hidden" aria-hidden="true"><span id="${this.p}-reattemptBoxTitle"></span><span id="${this.p}-reattemptBoxDesc"></span></div>
+              </div>
+
+
             </div>
           </div>
         `;
@@ -4128,7 +4589,7 @@
           });
         });
 
-        this.el('student1Input').addEventListener('input', () => { this.updateSpeakerBadges(); this.updatePeerFeedbackLabels(); });
+        this.el('student1Input').addEventListener('input', () => { this.updateSpeakerBadges(); this.updatePeerFeedbackLabels();this.refreshPeerGate(); });
         this.el('student2Input').addEventListener('input', () => { this.updateSpeakerBadges(); this.updatePeerFeedbackLabels(); });
 
         this.el('swapBtn').addEventListener('click', () => {
@@ -4228,7 +4689,7 @@
           this.updateFrenchTopics();
           this.setupFrenchQuickStart();
           this.el('topicSelect').addEventListener('change',()=>this.refreshPromptPreview());
-          this.el('promptInput').addEventListener('input',()=>{this.refreshPromptPreview();this.renderFrenchPeerChecklist();});
+          this.el('promptInput').addEventListener('input',()=>{this.refreshPromptPreview();this.refreshFrenchTaskModel();this.renderFrenchPeerChecklist();});
           this.refreshPromptPreview();
         }
         this.el('startBtn').addEventListener('click', () => this.startRecording());
@@ -4242,6 +4703,14 @@
         this.el('downloadBothBtn').addEventListener('click', () => this.downloadBoth());
         this.el('downloadAudioBtn').addEventListener('click', () => this.downloadAudio());
         this.el('downloadTextBtn').addEventListener('click', () => this.downloadText());
+        const peerSection=this.el('peerFeedbackSection');
+        peerSection.addEventListener('input',e=>{
+          const card=e.target.closest('[id^="'+this.p+'-peerCard"]');
+          if(card && !e.target.id.includes('peerConfirm'))this.el('peerConfirm'+card.id.slice(-1)).checked=false;
+          this.el('downloadConfirm').classList.add('hidden');
+          this.refreshPeerGate();
+        });
+        this.renderFrenchPeerChecklist();
       }
 
       // Peer feedback is deliberately in simple English: it should communicate
@@ -4350,7 +4819,7 @@
           ];
           return [
             {key:'understood', label:'I could understand what my partner said.'},
-            {key:'transcript', label:'The transcript matches what my partner actually said.'},
+            {key:'transcript', label:'The automatic transcription accurately reflects what I heard in the recording.'},
             {key:'task-1', label:taskChecks[0]},
             {key:'task-2', label:taskChecks[1]}
           ];
@@ -4364,7 +4833,9 @@
         ];
       }
 
-      peerTaskKey() { return `${this.el(this.cfg.id==='french'?'quickTask':'guidedTask').value}|${this.el('promptInput').value}`; }
+      peerTaskKey() {
+        return JSON.stringify([this.taskMode, ...['quickTask','guidedTask','packetDay','courseSelect','topicSelect','assignmentInput','promptInput','student1Input','student2Input'].map(k=>this.el(k)?.value||'')]);
+      }
       getSpanishPeerCriteria() {
         const task=OTHER_GUIDED.spanish.tasks.find(x=>x[0]===this.el('guidedTask').value);
         const m=SPANISH_PACKET_META[task?.[0]];
@@ -4392,41 +4863,96 @@
         ];
       }
       renderFrenchPeerChecklist() {
-        if(!['french','spanish','chinese'].includes(this.cfg.id)) return;
-        const criteria = this.cfg.id==='chinese'?this.getChinesePeerCriteria():this.cfg.id==='spanish'?this.getSpanishPeerCriteria():this.getFrenchPeerCriteria();
-        const task = this.cfg.id!=='french'?{title:OTHER_GUIDED[this.cfg.id].tasks.find(x=>x[0]===this.el('guidedTask').value)?.[2]}:FRENCH_QUICK_TASKS.find(x => x.id === this.el('quickTask').value);
+        const solo = this.taskMode === 'solo';
+        let criteria = this.cfg.id==='chinese'?this.getChinesePeerCriteria():this.cfg.id==='spanish'?this.getSpanishPeerCriteria():this.cfg.id==='french'?this.getFrenchPeerCriteria():[
+          {key:'understood',label:'I could understand my partner’s spoken message.'},
+          {key:'task',label:'My partner addressed the assigned topic or prompt.'},
+          {key:'language',label:'My partner used appropriate vocabulary and sentence patterns.'},
+          {key:'clarity',label:'My partner spoke clearly enough to communicate their ideas.'}
+        ];
+        // Keep transcription accuracy separate from speaking proficiency in every studio.
+        if (!criteria.some(c=>c.key==='transcript')) criteria.push({key:'transcript',label:'The automatic transcription accurately reflects what I heard in the recording.'});
+        if(solo) criteria = criteria.map(c=>({...c,label:c.key==='questions'?'My partner presented or answered the assigned prompt meaningfully.':c.key==='relevance'?'My partner stayed on topic and communicated relevant ideas.':c.label}));
+        const task = this.cfg.id==='french'?FRENCH_QUICK_TASKS.find(x=>x.id===this.el('quickTask').value):OTHER_GUIDED[this.cfg.id]?{title:OTHER_GUIDED[this.cfg.id].tasks.find(x=>x[0]===this.el('guidedTask').value)?.[2]}:null;
+        const key=this.peerTaskKey();
+        if(this.peerCriteriaTaskKey===key && this.peerCriteria?.length){this.updatePeerFeedbackLabels();this.refreshPeerGate();return;}
         this.peerCriteria = criteria;
-        this.peerCriteriaTaskKey = this.peerTaskKey();
-        this.el('peerTaskHeading').textContent = `🎯 ${task?.title || this.el('assignmentInput').value || 'Speaking activity'} · ${criteria.length} easy checks`;
+        this.peerCriteriaTaskKey = key;
+        this.el('peerTaskHeading').textContent = `🎯 ${task?.title || this.el('assignmentInput').value || 'Speaking activity'} · ${criteria.length} criteria`;
         [1,2].forEach(n=>{
-          const holder = this.el(`peerChecks${n}`);
-          holder.replaceChildren();
+          const holder=this.el(`peerChecks${n}`);holder.replaceChildren();
           criteria.forEach((criterion,i)=>{
-            const label = document.createElement('label');
-            label.className='flex items-start gap-2 cursor-pointer p-2 rounded-lg border border-slate-200 hover:bg-blue-50 text-sm leading-relaxed';
-            const checkbox=document.createElement('input');
-            checkbox.type='checkbox';
-            checkbox.className='mt-1 h-4 w-4 shrink-0 accent-blue-700';
-            checkbox.dataset.peerCheck=criterion.key;
-            checkbox.dataset.evaluator=String(n);
-            checkbox.setAttribute('aria-label',criterion.label);
-            const span=document.createElement('span');span.textContent=criterion.label;
-            label.append(checkbox,span);holder.appendChild(label);
+            const row=document.createElement('fieldset');row.className='rounded-lg border border-slate-200 p-2.5 space-y-2';
+            const legend=document.createElement('legend');legend.className='px-1 text-sm font-medium';legend.textContent=criterion.label;row.append(legend);
+            if(criterion.key==='transcript'){
+              const note=document.createElement('p');note.className='text-xs text-slate-600';note.textContent='Automatic transcription may be inaccurate. A mismatch does not necessarily mean a pronunciation or grammar error. Evaluate what you actually heard.';row.append(note);
+            }
+            const options=document.createElement('div');options.className='flex flex-wrap gap-2';
+            for(const [value,labelText] of [['yes','Yes'],['not-yet',criterion.key==='transcript'?'Not entirely':'Not yet']]){
+              const label=document.createElement('label');label.className='flex items-center gap-2 border rounded-lg px-3 py-2 text-sm cursor-pointer hover:bg-blue-50';
+              const radio=document.createElement('input');radio.type='radio';radio.name=`${this.p}-peer-${n}-${i}`;radio.value=value;radio.dataset.peerCheck=criterion.key;radio.className='accent-blue-700';
+              const text=document.createElement('span');text.textContent=labelText;label.append(radio,text);options.append(label);
+            }
+            row.append(options);holder.append(row);
           });
         });
+        this.resetPeerReview();
       }
 
-      // Feedback direction is explicit: Student 1 evaluates Student 2, and vice versa.
+      resetPeerReview() {
+        [1,2].forEach(n=>{
+          ['peerName','peerPraise','peerImprove'].forEach(k=>this.el(k+n).value='');
+          this.el('peerConfirm'+n).checked=false;
+          this.el('peerChecks'+n).querySelectorAll('input').forEach(x=>x.checked=false);
+        });
+        this.updatePeerFeedbackLabels();this.refreshPeerGate();
+      }
       updatePeerFeedbackLabels() {
-        if (!['french','spanish','chinese'].includes(this.cfg.id)) return;
-        const first = this.el('student1Input').value.trim() || 'Student 1';
-        const second = this.el('student2Input').value.trim() || 'Student 2';
-        this.el('peerTitle1').textContent = `${first} → ${second} · Feedback for ${second}`;
-        this.el('peerTitle2').textContent = `${second} → ${first} · Feedback for ${first}`;
+        const solo=this.taskMode==='solo';
+        const first=this.el('student1Input').value.trim()||'Student 1';
+        const second=this.el('student2Input').value.trim()||'Student 2';
+        this.el('peerCard2').classList.toggle('hidden',solo);
+        this.el('peerNameWrap1').classList.toggle('hidden',!solo);
+        this.el('peerGrid').classList.toggle('lg:grid-cols-2',!solo);
+        this.el('peerTitle1').textContent=solo?`Classmate → ${first} · Feedback for ${first}`:`${first} → ${second} · Feedback for ${second}`;
+        this.el('peerTitle2').textContent=`${second} → ${first} · Feedback for ${first}`;
+      }
+      peerNamesValid() {
+        const norm=s=>s.trim().replace(/\s+/g,' ').toLowerCase();
+        const a=norm(this.el('student1Input').value);
+        const b=norm(this.el(this.taskMode==='solo'?'peerName1':'student2Input').value);
+        return !!a && !!b && a!==b;
+      }
+      peerReviewComplete() {
+        return this.peerNamesValid() && this.peerCriteriaTaskKey===this.peerTaskKey() && !!this.peerCriteria?.length && (this.taskMode==='pair'?[1,2]:[1]).every(n=>
+          this.el('peerConfirm'+n).checked && this.peerCriteria.every(c=>[...this.el('peerChecks'+n).querySelectorAll('input:checked')].some(x=>x.dataset.peerCheck===c.key)));
+      }
+      refreshPeerGate() {
+        const hasAudio=!!this.audioBlob?.size && !this.isRecording;
+        const complete=hasAudio && this.peerReviewComplete();
+        this.el('peerFeedbackSection').classList.toggle('hidden',!hasAudio);
+        this.el('retryWrap').classList.toggle('hidden',!hasAudio);
+        const enabled=complete && !this.exportBusy;
+        ['downloadBothBtn','downloadAudioBtn','downloadTextBtn'].forEach(k=>this.el(k).disabled=!enabled);
+        const status=this.el('peerGateStatus');
+        status.textContent=!hasAudio?'🔒 Record first, then complete peer evaluation.':this.exportBusy?'Preparing download…':complete?'✓ Peer evaluation complete. Download your MP3 and TXT files.':this.taskMode==='solo'?'🔒 Enter a classmate’s name, answer every criterion and confirm the review.':'🔒 Both partners must answer every criterion and confirm their reviews. Student names must be different.';
+        status.className='rounded-lg border p-3 text-sm font-semibold '+(complete?'bg-emerald-50 border-emerald-200 text-emerald-900':'bg-amber-50 border-amber-200 text-amber-900');
+      }
+      canDownload() {
+        this.refreshPeerGate();
+        return !!this.audioBlob?.size && !this.isRecording && !this.exportBusy && this.peerReviewComplete();
+      }
+      lockRecordingSetup(lock) {
+        if(lock && !this.lockedSetup){
+          const ids=['student1Input','student2Input','dialectSelect','courseSelect','periodSelect','targetSelect','topicSelect','assignmentInput','promptInput','quickCourse','quickUnit','quickTask','guidedCourse','guidedUnit','guidedTask','packetCourse','packetUnit','packetDay'];
+          const nodes=[...ids.map(k=>this.el(k)).filter(Boolean),...document.querySelectorAll(`input[name="${this.p}-taskMode"]`)];
+          this.lockedSetup=nodes.map(x=>[x,x.disabled]);nodes.forEach(x=>x.disabled=true);
+        } else if(!lock && this.lockedSetup){this.lockedSetup.forEach(([x,was])=>x.disabled=was);this.lockedSetup=null;}
       }
 
       setTaskMode(mode) {
         this.taskMode = mode;
+        this.refreshFrenchTaskModel();
         const soloCard = this.el('soloCard');
         const pairCard = this.el('pairCard');
         const s1Wrap = this.el('student1Wrap');
@@ -4455,10 +4981,7 @@
           this.el('participationPanel').classList.add('hidden');
         }
 
-        if (['french','spanish','chinese'].includes(this.cfg.id)) {
-          this.el('peerFeedbackSection').classList.toggle('hidden', mode !== 'pair');
-          this.updatePeerFeedbackLabels();
-        }
+        this.renderFrenchPeerChecklist();
         this.updateSpeakerBadges();
         this.updateParticipation();
         this.updatePairSwitchControls();
@@ -4472,7 +4995,8 @@
         switchButton.disabled = !live;
         switchButton.setAttribute('aria-disabled', String(!live));
         switchButton.title = live ? 'Switch the active partner (Alt+S)' : 'Start recording to switch partners';
-        orderButton.disabled = false;
+        orderButton.disabled = !!this.audioBlob || this.isStopping || !!this.exportBusy;
+        this.el('swapRow').classList.toggle('hidden',this.taskMode!=='pair'||this.isRecording||!!this.audioBlob);
         orderButton.title = live ? 'Switch to the other student during recording' : 'Exchange which student speaks first';
         this.el('swapBtnText').textContent = live ? t('passTurnBtn') : t('swapBtn');
       }
@@ -4583,7 +5107,6 @@
       }
 
       validateStudentInputs() {
-        if (this.cfg.id !== 'french') return true; // Names are optional in other studios.
         const s1 = this.el('student1Input');
         const s2 = this.el('student2Input');
         let valid = true;
@@ -4884,6 +5407,17 @@
         tabs.firstElementChild?.click();
       }
 
+      refreshFrenchTaskModel() {
+        if(this.cfg.id!=='french')return;
+        const task=FRENCH_QUICK_TASKS.find(x=>x.id===this.el('quickTask')?.value);
+        const details=this.el('missionModelDetails');if(!details)return;
+        const support=task && this.el('promptInput')?.value.trim()===task.prompt.trim()?frenchTaskSupport(task,this.taskMode):null;
+        details.hidden=!support;
+        if(!support){details.open=false;this.el('missionModel').textContent='';this.el('missionModelNote').textContent='';return;}
+        this.el('missionModel').textContent=support.model;
+        this.el('missionModelNote').textContent=support.note;
+      }
+
       applyFrenchQuickTask() {
         const task=FRENCH_QUICK_TASKS.find(x=>x.id===this.el('quickTask').value);
         if(!task)return;
@@ -4894,17 +5428,9 @@
         this.el('promptInput').value=task.prompt;
         this.el('missionText').textContent=task.prompt;
         const enMission=this.el('missionEnglish');
-        if(enMission){
-          if(task.english || FRENCH_ENGLISH_TASK_PROMPTS[task.id]){enMission.textContent=task.english || FRENCH_ENGLISH_TASK_PROMPTS[task.id];}
-          else if(task.id==='f1-greeting'){enMission.textContent='Introduce yourself: greet someone, say your name, ask how they are, and end politely.';}
-          else if(task.id==='f1-calendar'){enMission.textContent='Say today’s day and an important date. Ask a question using quand or quelle.';}
-          else if(task.id==='fr-free'){enMission.textContent='Speak freely about a topic you choose. Share at least two understandable ideas and add details; no specific verb tense is required.';}
-          else {
-            const match=EN_FRENCH_TOPICS.find(([rx])=>rx.test(String(task.title).replace(/^Jour\s+\d+\s*[·:–-]\s*/iu,'')));
-            const topic=match?.[1]||EN_FRENCH_UNITS[task.curriculumUnit]||'today’s lesson';
-            enMission.textContent='Speak in French about '+topic.toLowerCase()+'. Follow the detailed French directions above and use the structures from today’s packet.';
-          }
-        }
+        if(enMission) enMission.textContent=frenchTaskSupport(task,this.taskMode)?.english || task.english || 'Use the original French directions for this custom assignment.';
+        const modelDetails=this.el('missionModelDetails');if(modelDetails)modelDetails.open=false;
+        this.refreshFrenchTaskModel();
         const q=FRENCH_QUICK_I18N[currentUiLang]||FRENCH_QUICK_I18N.en;
         this.el('missionGoal').textContent=q[3]+task.goal;
         this.el('packetStatus').textContent=task.day ? ((task.mode==='review'||task.mode==='writing') ? '✍️ Écriture / Writing assignment — recording is OPTIONAL speaking rehearsal, not the written submission.' : '🎙️ Jour '+task.day+' : entraînement oral lié au cahier.') : '🗣️ Activité de démarrage ou production libre.';
@@ -5064,8 +5590,12 @@
       }
 
       async startRecording() {
-        if (this.isRecording) return;
+        if (this.isRecording || this.isStopping || this.exportBusy || this.startPending) return;
         if (!this.validateStudentInputs()) return;
+        const a=this.el('student1Input').value.trim(), b=this.el('student2Input').value.trim();
+        if(!a || (this.taskMode==='pair'&&(!b||a.replace(/\s+/g,' ').toLowerCase()===b.replace(/\s+/g,' ').toLowerCase()))){this.setBannerKey('warning','bannerNameRequired');this.el('peerGateStatus').textContent='Enter distinct student names before recording.';this.el('student2Input').focus();return;}
+        this.startPending=true;
+        this.lockRecordingSetup(true);
 
         if (this.audioUrl) {
           URL.revokeObjectURL(this.audioUrl);
@@ -5081,6 +5611,7 @@
         this.el('audioPlayer').removeAttribute('src');
         this.el('audioPlayer').load();
         this.el('audioMeta').textContent = t('recordingInProgressMeta');
+        this.renderFrenchPeerChecklist();this.resetPeerReview();
         this.lastFeedbackReport = null;
         this.lastPromptRequirements = [];
         if(this.cfg.id==='french')this.el('requirementsWrap').classList.add('hidden');
@@ -5193,8 +5724,9 @@
           console.error('Microphone access error:', err);
           this.isRecording = false;
           await this.releaseCaptureResources();
+          this.lockRecordingSetup(false);
           this.setBannerKey('error', 'bannerMicDenied');
-        }
+        } finally { this.startPending=false; }
       }
 
       startSpeechRecognition() {
@@ -5346,7 +5878,8 @@
         this.el('student1Input').readOnly = false;
         this.el('student2Input').readOnly = false;
         this.updatePairSwitchControls();
-        document.querySelectorAll(`input[name="${this.p}-taskMode"]`).forEach(r=>r.disabled=false);
+        // Assignment and identity remain fixed until the student clears the recording.
+        if(silentStop)this.lockRecordingSetup(false);
 
         if (silentStop) {
           this.setStatusBadge('ready', t('readyBadge'));
@@ -5358,7 +5891,7 @@
         this.setBannerKey('info', 'bannerEncoding');
 
         try { await this.finalizeAudioEncoding(); this.runGrammarFeedback(); }
-        finally { this.isStopping = false; }
+        finally { this.isStopping = false; if(!this.audioBlob?.size)this.lockRecordingSetup(false); this.refreshPeerGate(); }
       }
 
       async finalizeAudioEncoding() {
@@ -5421,7 +5954,9 @@
 
         const sizeKB = Math.max(1, Math.round(this.audioBlob.size / 1024));
         this.el('audioMeta').textContent = `${this.audioExt.toUpperCase()} • ${this.formatTime(this.secondsElapsed)} • ${sizeKB} KB`;
+        this.renderFrenchPeerChecklist();this.resetPeerReview();
         this.setDownloadButtonsEnabled(true);
+        this.updatePairSwitchControls();
         this.setBannerKey('success', 'bannerComplete', { ext: this.audioExt.toUpperCase() });
       }
 
@@ -5641,6 +6176,8 @@
       }
 
       async resetRecording() {
+        if(this.exportBusy || this.isStopping || this.startPending)return;
+        this.lockRecordingSetup(false);
         if (this.isRecording) {
           await this.stopRecording(true);
         }
@@ -5662,6 +6199,7 @@
           this.audioUrl = null;
         }
         this.audioBlob = null;
+        this.el('student1Input').readOnly=false;this.el('student2Input').readOnly=false;
 
         this.updateTimerDisplay();
         this.updateSpeakerBadges();
@@ -5673,10 +6211,9 @@
         player.load();
         this.el('audioMeta').textContent = t('noRecordingYet');
 
-        if (['french','spanish','chinese'].includes(this.cfg.id)) {
-          ['peerPraise1','peerImprove1','peerPraise2','peerImprove2'].forEach(id => { this.el(id).value = ''; });
-          this.el('peerFeedbackSection').querySelectorAll('input[data-peer-check]').forEach(box=>{ box.checked=false; });
-        }
+        this.mp3ExportPromise=null;
+        this.resetPeerReview();
+        this.updatePairSwitchControls();
         this.lastFeedbackReport = null;
         this.lastPromptRequirements = [];
         if(this.cfg.id==='french')this.el('requirementsWrap').classList.add('hidden');
@@ -5734,22 +6271,23 @@
           row(m.date,dateTimeStr),row(m.duration,this.formatTime(this.secondsElapsed)),
           '-----------------------------------------------------------',m.transcript,
           '-----------------------------------------------------------',transcriptBody,'',
-          ...(['french','spanish','chinese'].includes(this.cfg.id) && this.taskMode === 'pair' ? [
+          ...(this.peerReviewComplete() ? [
             '-----------------------------------------------------------',
             'PEER FEEDBACK / PARTNER CHECKLIST',
             '-----------------------------------------------------------',
-            ...[1,2].flatMap(n => {
-              const evaluator = (n === 1 ? s1 : s2) || `Student ${n}`;
-              const recipient = (n === 1 ? s2 : s1) || `Student ${n === 1 ? 2 : 1}`;
+            ...(this.taskMode==='pair'?[1,2]:[1]).flatMap(n => {
+              const evaluator = this.taskMode==='solo'?this.el('peerName1').value.trim():(n===1?s1:s2);
+              const recipient = this.taskMode==='solo'?s1:(n===1?s2:s1);
               const checked = this.peerCriteria || [];
               const nowTask = this.peerTaskKey();
               const criteriaReady = this.peerCriteriaTaskKey === nowTask;
               const assessments = criteriaReady ? checked.map(c=>{
-                const box = [...this.el(`peerChecks${n}`).querySelectorAll('input[data-peer-check]')].find(x=>x.dataset.peerCheck===c.key);
-                return `${box?.checked ? '[✓] Yes' : '[ ] Not yet'} — ${c.label}`;
+                const box = [...this.el(`peerChecks${n}`).querySelectorAll('input:checked')].find(x=>x.dataset.peerCheck===c.key);
+                return `${box?.value==='yes' ? '[✓] Yes' : box?.value==='not-yet' ? '[–] Not yet' : 'Unanswered'} — ${c.label}`;
               }) : ['Checklist changed after recording; please review the current task.'];
               return [
                 `${evaluator} → ${recipient}`,
+                "Evaluator confirmed they listened and completed this review.",
                 ...assessments,
                 `What my partner did well: ${this.el('peerPraise' + n).value.trim() || 'Not provided'}`,
                 `One thing my partner can improve: ${this.el('peerImprove' + n).value.trim() || 'Not provided'}`,
@@ -5829,7 +6367,7 @@
       }
 
       async downloadAudio() {
-        if (!this.audioBlob) return;
+        if (!this.canDownload()) return;
         this.setDownloadButtonsEnabled(false);
         this.showDownloadConfirmation('Preparing MP3…');
         try {
@@ -5846,6 +6384,7 @@
       }
 
       downloadText() {
+        if (!this.canDownload()) return;
         const slug = this.getExportSlug();
         const filename = `${slug}_transcription.txt`;
         const txtBlob = new Blob([this.buildTextReport()], { type: 'text/plain;charset=utf-8' });
@@ -5854,7 +6393,8 @@
       }
 
       async downloadBoth() {
-        if (!this.audioBlob) return;
+        if (!this.canDownload()) return;
+        const report=this.buildTextReport();
         this.setDownloadButtonsEnabled(false);
         this.showDownloadConfirmation('Preparing MP3 + TXT…');
         try {
@@ -5862,9 +6402,9 @@
           const slug = this.getExportSlug();
           const audioFilename = `${slug}_audio.mp3`;
           const textFilename = `${slug}_transcription.txt`;
-          const txtBlob = new Blob([this.buildTextReport()], { type: 'text/plain;charset=utf-8' });
+          const txtBlob = new Blob([report], { type: 'text/plain;charset=utf-8' });
           this.triggerBrowserDownload(mp3, audioFilename);
-          setTimeout(() => this.triggerBrowserDownload(txtBlob, textFilename), 350);
+          this.triggerBrowserDownload(txtBlob, textFilename);
           this.showDownloadConfirmation(`Downloaded both ${audioFilename} and ${textFilename}!`);
         } catch (error) {
           console.error('MP3 + TXT export failed:', error);
@@ -5882,9 +6422,12 @@
       }
 
       setDownloadButtonsEnabled(enabled) {
-        this.el('downloadBothBtn').disabled = !enabled;
-        this.el('downloadAudioBtn').disabled = !enabled;
-        this.el('downloadTextBtn').disabled = !enabled;
+        this.exportBusy=!enabled && !!this.audioBlob;
+        this.el('peerFeedbackSection').querySelectorAll('input,textarea').forEach(x=>x.disabled=this.exportBusy);
+        this.el('startBtn').disabled=this.exportBusy||this.isRecording;
+        this.el('clearBtn').disabled=this.exportBusy;
+        this.el('reattemptBtn').disabled=this.exportBusy;
+        this.refreshPeerGate();
       }
 
       setStatusBadge(state, label) {
@@ -6135,13 +6678,8 @@
       }
       initHomeShowcase();
 
-      // Restore saved UI language if available
-      let savedLang = (navigator.languages || [navigator.language || 'en']).map(x=>x.toLowerCase().split('-')[0]).find(x=>UI_TRANSLATIONS[x]) || 'en';
-      try {
-        const stored = localStorage.getItem('bayside_studio_ui_lang');
-        if (stored && UI_TRANSLATIONS[stored]) savedLang = stored;
-      } catch (_) {}
-      setUiLanguage(savedLang);
+      // Consistent English interface; course selection controls the spoken language.
+      setUiLanguage('en');
     }
 
     window.addEventListener('beforeunload', e => {
@@ -6343,6 +6881,109 @@
   </div>
 </section>
 
+<style id="french-model-style">
+.mission-model{margin-top:12px;border:1px solid #c7d6e8;border-radius:10px;padding:9px 12px;background:#fff;}
+.mission-model[hidden],#floatingMissionModelButton[hidden],#floatingMissionModel[hidden]{display:none!important;}
+.mission-model summary{cursor:pointer;font-weight:750;color:#164b9b;font-size:14px;}
+.mission-model-text{font-size:15px;font-weight:650;line-height:1.55;color:#17345b;white-space:pre-wrap;margin-top:8px;}
+.mission-model-note{font-size:12px;color:#475569;margin-top:6px;line-height:1.45;}
+#floatingMissionModel{flex:1 1 100%;border-top:1px solid #b8cde8;padding-top:8px;}
+#floatingMissionModel strong{font-size:12px;color:#164b9b;display:block;}
+#floatingMissionModel .mission-model-text{font-size:13px;}
+#floatingMissionModel .mission-model-note{font-size:11px;}
+#floatingMissionModelButton[aria-expanded="true"]{background:#dbeafe;}
+</style>
+<aside id="floatingMission" hidden data-expanded="false" aria-label="Current speaking prompt">
+ <div class="floating-mission-head"><strong id="floatingMissionTitle" class="floating-mission-title">Your speaking task</strong><div class="floating-mission-actions"><button type="button" id="floatingMissionExpand" aria-controls="floatingMissionText" aria-expanded="false">Expand</button><button type="button" id="floatingMissionModelButton" aria-controls="floatingMissionModel" aria-expanded="false" hidden>Modèle</button><button type="button" id="floatingMissionBack">Back to prompt ↑</button></div></div>
+ <div id="floatingMissionText" tabindex="0" aria-label="Speaking directions; scroll to read more"></div>
+</aside>
+<script id="floating-mission-script">
+(function(){
+  const bar=document.getElementById('floatingMission'), title=document.getElementById('floatingMissionTitle'), body=document.getElementById('floatingMissionText'), expand=document.getElementById('floatingMissionExpand'), back=document.getElementById('floatingMissionBack'), header=document.querySelector('body > header');
+  const root=document.documentElement, modelButton=document.getElementById('floatingMissionModelButton');
+  let pending=false, activeAnchor=null, lastKey='', lastView='', observed=false, modelOpen=false;
+  const clean=s=>String(s||'').trim();
+  function setExpanded(value){bar.dataset.expanded=String(value);expand.textContent=value?'Compact':'Expand';expand.setAttribute('aria-expanded',String(value));schedule();}
+  function promptData(){
+    if(typeof currentView==='undefined'||currentView==='home'||!recorders[currentView])return null;
+    const r=recorders[currentView], panel=document.getElementById(currentView+'View');
+    if(!panel||panel.classList.contains('hidden'))return null;
+    const card=panel.querySelector('.student-mission-card'), input=r.el('promptInput'), advanced=r.el('advanced');
+    const actual=clean(input?.value); let defaultText='', blocks=[], support=null;
+    const add=(text,lang)=>{if(clean(text))blocks.push({text:clean(text),lang});};
+    if(currentView==='french'){
+      defaultText=clean(r.el('missionText')?.textContent);add(defaultText,'fr');add(r.el('missionEnglish')?.textContent,'en');
+      const task=FRENCH_QUICK_TASKS.find(x=>x.id===r.el('quickTask')?.value);
+      if(task && actual===clean(task.prompt))support=frenchTaskSupport(task,r.taskMode);
+    }else if(currentView==='spanish'||currentView==='chinese'){
+      const el=r.el('guidedPrompt');
+      if(currentView==='chinese'){
+        defaultText=clean(el?.querySelector('[lang="en"]')?.textContent);add(defaultText,'en');add(el?.querySelector('[lang="zh-CN"]')?.textContent,'zh-CN');
+      }else{
+        defaultText=clean(Array.from(el?.childNodes||[]).filter(n=>n.nodeType===Node.TEXT_NODE).map(n=>n.textContent).join(''));add(defaultText,'es');add(el?.querySelector('[lang="en"]')?.textContent,'en');
+      }
+    }else if(currentView==='japanese'){
+      defaultText=clean(r.el('packetInstruction')?.textContent);add(defaultText,'en');add(r.el('packetOptional')?.textContent,'en');
+    }
+    let anchor=card;
+    if(actual!==defaultText||!card){
+      // The actual assignment field takes priority over a stale curriculum card.
+      blocks=[];support=null;add(actual,'');anchor=advanced?.open?input:advanced;
+    }
+    if(!anchor||!blocks.length)return null;
+    return {anchor,blocks,support,title:clean(r.el('assignmentInput')?.value)||'Your speaking task',view:currentView};
+  }
+  function schedule(){if(!pending){pending=true;requestAnimationFrame(update);}}
+  function update(){
+    pending=false;
+    const headerBottom=Math.max(0,header?.getBoundingClientRect().bottom||0);
+    const data=promptData();
+    const entry=document.getElementById('atelierEntry');
+    const show=!!data&&(!entry||entry.hidden)&&data.anchor.getBoundingClientRect().bottom<=headerBottom+4;
+    if(!show){bar.hidden=true;activeAnchor=null;root.style.setProperty('--studio-scroll-padding',Math.ceil(headerBottom+10)+'px');return;}
+    const key=JSON.stringify([data.view,data.title,data.blocks,data.support]);
+    if(key!==lastKey){
+      const newView=data.view!==lastView;lastKey=key;lastView=data.view;
+      if(newView){bar.dataset.expanded='false';expand.textContent='Expand';expand.setAttribute('aria-expanded','false');}
+      title.textContent='Your task · '+data.title;title.title=data.title;
+      body.replaceChildren(...data.blocks.map(b=>{const p=document.createElement('p');p.textContent=b.text;if(b.lang)p.lang=b.lang;return p;}));body.scrollTop=0;
+      modelOpen=false;modelButton.hidden=!data.support;modelButton.textContent='Modèle';modelButton.setAttribute('aria-expanded','false');
+      if(data.support){
+        const m=document.createElement('section');m.id='floatingMissionModel';m.hidden=true;
+        const heading=document.createElement('strong');heading.textContent='Modèle · Example response';
+        const example=document.createElement('p');example.className='mission-model-text';example.lang='fr';example.textContent=data.support.model;
+        const note=document.createElement('p');note.className='mission-model-note';note.lang='en';note.textContent=data.support.note;
+        m.append(heading,example,note);body.append(m);
+      }
+    }
+    activeAnchor=data.anchor;bar.style.setProperty('--mission-header-bottom',Math.ceil(headerBottom)+'px');bar.hidden=false;
+    root.style.setProperty('--studio-scroll-padding',Math.ceil(headerBottom+bar.getBoundingClientRect().height+12)+'px');
+  }
+  expand.addEventListener('click',()=>{if(bar.dataset.expanded==='true'&&modelOpen){modelButton.click();}setExpanded(bar.dataset.expanded!=='true');});
+  modelButton.addEventListener('click',()=>{
+    const model=document.getElementById('floatingMissionModel');if(!model)return;
+    modelOpen=!modelOpen;model.hidden=!modelOpen;modelButton.textContent=modelOpen?'Hide modèle':'Modèle';modelButton.setAttribute('aria-expanded',String(modelOpen));
+    if(modelOpen){setExpanded(true);requestAnimationFrame(()=>{body.scrollTop=model.offsetTop-body.offsetTop;});}else{body.scrollTop=0;schedule();}
+  });
+  back.addEventListener('click',()=>{if(activeAnchor){const target=activeAnchor;window.scrollTo({top:Math.max(0,window.scrollY+target.getBoundingClientRect().top-(header?.getBoundingClientRect().height||0)-12),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}});
+  window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule,{passive:true});
+  document.addEventListener('input',e=>{if(e.target.matches('textarea[id$="-promptInput"],input[id$="-assignmentInput"]'))schedule();});
+  document.addEventListener('change',e=>{if(e.target.matches('select'))schedule();});
+  document.addEventListener('toggle',schedule,true);
+  function initialize(){
+    if(observed)return;observed=true;
+    const observer=new MutationObserver(schedule);
+    for(const panel of document.querySelectorAll('.view-panel')){
+      observer.observe(panel,{attributes:true,attributeFilter:['class']});
+      const card=panel.querySelector('.student-mission-card');if(card)observer.observe(card,{subtree:true,childList:true,characterData:true});
+    }
+    const entry=document.getElementById('atelierEntry');if(entry)observer.observe(entry,{attributes:true,attributeFilter:['hidden']});
+    if('ResizeObserver' in window&&header)new ResizeObserver(schedule).observe(header);
+    schedule();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initialize);else initialize();
+})();
+</script>
 <script id="atelier-entry-script">
 (function(){
   const entry=document.getElementById('atelierEntry');
@@ -6357,9 +6998,7 @@
     entry.lang=lang;
   }
   window.updateAtelierLanguage=paint;
-  let lang='';try{lang=localStorage.getItem('bayside_studio_ui_lang')||'';}catch(_){}
-  if(!copy[lang])lang=(navigator.languages||[navigator.language||'en']).map(x=>x.toLowerCase().split('-')[0]).find(x=>copy[x])||'en';
-  paint(lang);
+  paint('en');
   if(seen)return;
   const siblings=Array.from(document.body.children).filter(el=>el!==entry && !['SCRIPT','STYLE'].includes(el.tagName));
   const previousOverflow=document.body.style.overflow;
