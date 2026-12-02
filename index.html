@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Studio Oral • Bayside High School World Languages Recording Studio</title>
+  <meta name="studio-version" content="2026-12-02-mic-fix">
 
   <!-- Google Fonts: Inter + CJK Fonts (Simplified Chinese, Japanese, Korean) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -4963,7 +4964,7 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
         this.el('peerTitle2').textContent=`${second} → ${first} · Feedback for ${first}`;
       }
       initRecovery(){
-        this.recoveryQueue=Promise.resolve();this.recoveryTimer=null;this.savedRecovery=null;this.recoveryLoading=true;this.el('startBtn').disabled=true;
+        this.recoveryQueue=Promise.resolve();this.recoveryTimer=null;this.savedRecovery=null;this.recoveryLoading=true;
         this.el('restoreAttempt').onclick=()=>this.restoreRecovery();
         this.el('discardAttempt').onclick=()=>openReattemptModal(()=>this.resetRecording());
         this.el('rescueOriginal').onclick=()=>{if(this.audioBlob?.size&&!this.isRecording&&!this.isStopping){this.triggerBrowserDownload(this.audioBlob,this.getExportSlug()+'_original.'+this.audioExt);this.showDownloadConfirmation('Original audio download requested. Check Downloads.');}};
@@ -5024,7 +5025,7 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
         this.el('rescueOriginal').hidden=!hasAudio;this.el('rescueReport').hidden=!hasAudio;
         const troubleshooting=this.el('downloadTroubleshooting');troubleshooting.hidden=!hasAudio;if(!hasAudio)troubleshooting.open=false;
         this.el('downloadAudioBtn').hidden=!hasAudio||!this.backupRevealed;
-        this.el('startBtn').disabled=!!this.audioBlob||!!this.savedRecovery||this.isRecording||this.isStopping||!!this.exportBusy||!!this.startPending||!!this.recoveryLoading;
+        this.el('startBtn').disabled=!!this.audioBlob||!!this.savedRecovery||this.isRecording||this.isStopping||!!this.exportBusy||!!this.startPending;
         if(!complete && !this.exportBusy)this.clearExportLinks();
         ['downloadBothBtn','downloadAudioBtn','downloadTextBtn'].forEach(k=>this.el(k).disabled=!enabled);
         const status=this.el('peerGateStatus');
@@ -5636,7 +5637,7 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
         } else {
           if (this.mediaRecorder?.state === 'paused') this.mediaRecorder.resume();
           this.isPaused = false;
-          this.startSpeechRecognition();
+          try{this.startSpeechRecognition();}catch(e){console.warn('Live transcription unavailable; audio continues:',e);}
           this.setBannerKey('recording','bannerRecordingActive');
         }
         this.updatePauseControls();
@@ -5657,9 +5658,10 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
 
       async toggleMicTest() {
         if (this.micTestStream) { await this.closeMicTest(); return; }
-        if (this.isRecording) return;
+        if (this.isRecording || this.startPending || this.isStopping) return;
         try {
           const stream = await navigator.mediaDevices.getUserMedia({audio: {noiseSuppression:true, echoCancellation:true}});
+          if(this.startPending||this.isRecording||this.isStopping){stream.getTracks().forEach(t=>t.stop());return;}
           this.micTestStream = stream;
           const Ctx = window.AudioContext || window.webkitAudioContext;
           this.micTestContext = new Ctx();
@@ -5693,11 +5695,14 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
       }
 
       async startRecording() {
-        if (this.isRecording || this.isStopping || this.exportBusy || this.startPending || this.audioBlob || this.savedRecovery || this.recoveryLoading) return;
+        if (this.isRecording || this.isStopping || this.exportBusy || this.startPending) return;
+        if(this.audioBlob || this.savedRecovery){this.setBannerKey('info','bannerInitial');this.el('bannerText').textContent='A recording is already available. Restore or clear it before starting a new one.';return;}
         if (!this.validateStudentInputs()) return;
         const a=this.el('student1Input').value.trim(), b=this.el('student2Input').value.trim();
         if(!a || (this.taskMode==='pair'&&(!b||a.replace(/\s+/g,' ').toLowerCase()===b.replace(/\s+/g,' ').toLowerCase()))){this.setBannerKey('warning','bannerNameRequired');this.el('peerGateStatus').textContent='Enter distinct student names before recording.';this.el('student2Input').focus();return;}
         this.startPending=true;
+        this.el('startBtn').disabled=true;
+        try {
         this.primaryDownloadAttempts=0;this.backupRevealed=false;
         this.recordedAt=null;
         this.lockRecordingSetup(true);
@@ -5725,7 +5730,9 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
         this.el('downloadConfirm').classList.add('hidden');
         this.setDownloadButtonsEnabled(false);
 
-        try {
+          if(!navigator.mediaDevices?.getUserMedia) throw new Error('Microphone access requires a secure HTTPS page and a supported browser.');
+          this.setBannerKey('info','bannerInitial');
+          this.el('bannerText').textContent='Requesting microphone access… Allow microphone access if Chrome asks.';
           const constraints = {
             audio: {
               echoCancellation: this.noiseSuppression,
@@ -5734,21 +5741,13 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
             }
           };
 
-          await this.closeMicTest();
+          try{await this.exportDeadline(this.closeMicTest(),2000,'Microphone test cleanup');}catch(e){console.warn('Microphone test cleanup:',e);}
           this.mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
+          if(!this.mediaStream.getAudioTracks().some(track=>track.readyState==='live'))throw new Error('No live microphone track was returned.');
 
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          this.audioContext = new AudioCtx({ sampleRate: 44100 });
-          if (this.audioContext.state === 'suspended') {
-            await this.audioContext.resume();
-          }
-          this.inputSampleRate = this.audioContext.sampleRate || 44100;
-
-          this.sourceNode = this.audioContext.createMediaStreamSource(this.mediaStream);
-
-          this.analyserNode = this.audioContext.createAnalyser();
-          this.analyserNode.fftSize = 128;
-          this.analyserNode.smoothingTimeConstant = 0.82;
+          // Native recording does not need an AudioContext or a waveform.
+          this.audioContext=null;this.sourceNode=null;this.analyserNode=null;
+          this.processorNode=null;this.zeroGainNode=null;
 
           // Prefer native compressed MediaRecorder: avoids keeping large raw PCM buffers on 4 GB Chromebooks.
           this.pcmChunks = [];
@@ -5768,7 +5767,24 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
               this.captureMode = 'native';
             } catch (err) { console.warn('Native recording unavailable; using PCM fallback', err); this.mediaRecorder = null; }
           }
-          this.sourceNode.connect(this.analyserNode);
+          // The analyser is optional when native capture works. Avoid aborting a
+          // valid recording because Web Audio is suspended or unavailable.
+          const AudioCtx=window.AudioContext||window.webkitAudioContext;
+          try{
+            if(!AudioCtx)throw new Error('Web Audio unavailable');
+            this.audioContext=new AudioCtx();
+            if(this.audioContext.state==='suspended')await this.exportDeadline(this.audioContext.resume(),3000,'Audio context startup');
+            if(this.audioContext.state!=='running')throw new Error('Audio context is not running');
+            this.inputSampleRate=this.audioContext.sampleRate||44100;
+            this.sourceNode=this.audioContext.createMediaStreamSource(this.mediaStream);
+            this.analyserNode=this.audioContext.createAnalyser();
+            this.analyserNode.fftSize=128;this.analyserNode.smoothingTimeConstant=.82;
+            this.sourceNode.connect(this.analyserNode);
+          }catch(e){
+            if(this.captureMode==='pcm')throw e;
+            console.warn('Waveform unavailable; native audio recording continues:',e);
+            this.analyserNode=null;
+          }
           if (this.captureMode === 'pcm') {
             if (!this.audioContext.createScriptProcessor) throw new Error('No supported audio capture API');
             this.processorNode = this.audioContext.createScriptProcessor(4096,1,1);
@@ -5799,7 +5815,7 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
           }
           this.renderTranscript();
 
-          this.startSpeechRecognition();
+          try{this.startSpeechRecognition();}catch(e){console.warn('Live transcription unavailable; audio continues:',e);}
 
           this.secondsElapsed = 0;
           this.updateTimerDisplay();
@@ -5823,15 +5839,21 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
           this.setStatusBadge('recording', t('recordingBadge'));
           this.setBannerKey('recording', 'bannerRecordingActive');
 
-          this.resizeCanvas();
-          this.drawLiveVisualizer();
+          try{this.resizeCanvas();this.drawLiveVisualizer();}catch(e){console.warn('Waveform display unavailable; audio continues:',e);}
+          if(!this.analyserNode)this.el('bannerText').textContent='Microphone recording active. Live waveform unavailable on this device.';
 
         } catch (err) {
-          console.error('Microphone access error:', err);
+          console.error('Recording startup error:', err);
           this.isRecording = false;
-          await this.releaseCaptureResources();
+          if(this.timerInterval){clearInterval(this.timerInterval);this.timerInterval=null;}
+          try{if(this.mediaRecorder?.state==='recording'||this.mediaRecorder?.state==='paused')this.mediaRecorder.stop();}catch(_){}
+          try{await this.exportDeadline(this.releaseCaptureResources(),3000,'Microphone cleanup');}catch(_){}
           this.lockRecordingSetup(false);
+          this.el('stopBtn').disabled=true;this.el('pauseBtn').disabled=true;
+          this.el('student1Input').readOnly=false;this.el('student2Input').readOnly=false;
+          this.setStatusBadge('ready',t('readyBadge'));
           this.setBannerKey('error', 'bannerMicDenied');
+          this.el('bannerText').textContent='Recording could not start: '+(err?.name&&err.name!=='Error'?err.name+' — ':'')+(err?.message||'Microphone unavailable')+'. Check the site microphone permission and try again.';
         } finally { this.startPending=false;this.refreshPeerGate(); }
       }
 
@@ -5930,7 +5952,7 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
           cancelAnimationFrame(this.animFrameId);
           this.animFrameId = null;
         }
-        this.drawIdleVisualizer();
+        try{this.drawIdleVisualizer();}catch(e){console.warn('Waveform display:',e);}
 
         if (this.recognition) {
           this.recognitionEpoch++;
@@ -5973,7 +5995,7 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
 
         if (this.audioContext) {
           try {
-            await this.audioContext.close();
+            await this.exportDeadline(this.audioContext.close(),3000,'Audio context cleanup');
           } catch (_) {}
           this.audioContext = null;
         }
