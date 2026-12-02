@@ -32,18 +32,25 @@
     };
   </script>
 
-  <!-- lamejs 1.2.1 via cdnjs with automatic jsDelivr fallback -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
+  <!-- Optional same-origin lamejs 1.2.1; external fallbacks are nonblocking. -->
   <script>
-    if (typeof window.lamejs === 'undefined') {
-      const fallbackScript = document.createElement('script');
-      fallbackScript.src = 'https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js';
-      document.head.appendChild(fallbackScript);
-    }
+    window.studioEncoderReady = (async () => {
+      for (const src of ['./lame.min.js','https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js','https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js']) {
+        if (window.lamejs?.Mp3Encoder) return true;
+        await new Promise(resolve => {
+          const script = document.createElement('script'); let finished=false;
+          const done=()=>{if(finished)return;finished=true;clearTimeout(timer);resolve();};
+          const timer=setTimeout(done,2500); script.async=true;script.src=src;
+          script.onload=done;script.onerror=done;document.head.appendChild(script);
+        });
+      }
+      return !!window.lamejs?.Mp3Encoder;
+    })();
   </script>
 
   <style>
     /* New classroom controls retain the Bayside palette and focus visibility. */
+    [id$="-downloadAudioBtn"][hidden] { display:none!important; }
     .studio-enhancement :is(input,select,textarea,button):focus-visible,
     button:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
     @media (prefers-reduced-motion: reduce) { .view-panel:not(.hidden), .animate-pulse-dot { animation: none !important; } }
@@ -3846,6 +3853,17 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
       return String(value ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
 
+    // Temporary same-tab recovery; no server upload. Expired records are purged on access.
+    const oralRecovery = (()=>{
+      const TTL=2*60*60*1000; let token=null, dbPromise=null;
+      try {token=sessionStorage.getItem('studioOralRecoveryTabV1');if(!token){token=crypto.randomUUID?.()||Date.now()+'-'+Math.random().toString(36);sessionStorage.setItem('studioOralRecoveryTabV1',token);}}catch(_){}
+      function db(){if(!token||!window.indexedDB)return Promise.reject(new Error('Temporary storage unavailable'));
+        if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{const req=indexedDB.open('studio-oral-recovery-v1',1);req.onupgradeneeded=()=>req.result.createObjectStore('attempts');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(new Error('Storage blocked'));}).catch(e=>{dbPromise=null;throw e;});return dbPromise;}
+      async function tx(mode,fn){const d=await db();return new Promise((resolve,reject)=>{const t=d.transaction('attempts',mode),st=t.objectStore('attempts');let request;try{request=fn(st);}catch(e){reject(e);return;}t.oncomplete=()=>resolve(request?.result);t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error||new Error('Storage transaction interrupted'));});}
+      const key=id=>token+':'+id;
+      return {put:(id,value)=>tx('readwrite',st=>st.put({...value,expires:Date.now()+TTL},key(id))),remove:id=>tx('readwrite',st=>st.delete(key(id))),async get(id){const v=await tx('readonly',st=>st.get(key(id)));if(v&&v.expires>Date.now())return v;if(v)await this.remove(id);return null;},purge:()=>tx('readwrite',st=>{const r=st.openCursor();r.onsuccess=()=>{const c=r.result;if(c){if(!c.value.expires||c.value.expires<=Date.now())c.delete();c.continue();}};})};
+    })();
+    const oralSetupFields=['student1Input','student2Input','dialectSelect','courseSelect','periodSelect','targetSelect','topicSelect','assignmentInput','promptInput','quickCourse','quickUnit','quickTask','guidedCourse','guidedUnit','guidedTask','packetCourse','packetUnit','packetDay'];
     class LanguageRecorderController {
       constructor(config) {
         this.cfg = config;
@@ -3902,6 +3920,7 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
         this.bindEvents();
         this.resizeCanvas();
         this.drawIdleVisualizer();
+        this.initRecovery();
       }
 
       el(suffix) {
@@ -4404,7 +4423,7 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
               <!-- Download Action Area -->
               <div class="pt-3 border-t border-slate-200 space-y-3">
                 <h3 class="font-bold text-slate-900">Download your submission</h3>
-                <p class="text-sm text-slate-600">Choose MP3 + PDF for Google Classroom. If that fails, choose WAV + TXT. Submit both files from ONE option. Keep this tab open until both files are saved.</p>
+                <p class="text-sm text-slate-600">Use MP3 + PDF for Google Classroom. If it fails, use WAV + TXT. Submit both files and keep this tab open until you verify your downloads.</p>
                 <p id="${this.p}-peerGateStatus" role="status" aria-live="polite" class="rounded-lg bg-amber-50 border border-amber-200 p-3 text-sm font-semibold text-amber-900">🔒 Record first, then complete peer evaluation.</p>
                 <p class="text-xs text-slate-500">To change the assignment, mode or student names after recording, clear the recording first.</p>
                 <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
@@ -4421,22 +4440,13 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
                   <button
                     type="button"
                     id="${this.p}-downloadAudioBtn"
-                    disabled
+                    hidden disabled
                     class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-2 transition disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     <span>🎵</span>
                     <span id="${this.p}-downloadAudioBtnText">${t('downloadAudioBtn')}</span>
                   </button>
 
-                  <button
-                    type="button"
-                    id="${this.p}-downloadTextBtn"
-                    disabled
-                    class="px-4 py-3 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-800 font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-2 transition disabled:opacity-40 disabled:cursor-not-allowed"
-                  >
-                    <span>📄</span>
-                    <span id="${this.p}-downloadTextBtnText">${t('downloadTextBtn')}</span>
-                  </button>
                 </div>
 
                 <!-- Download Confirmation Badge -->
@@ -4449,7 +4459,37 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
                 </div>
               </div>
 
-              <div id="${this.p}-exportLinks" class="hidden rounded-xl border border-blue-200 bg-blue-50 p-3 space-y-2" aria-label="Prepared individual download links"></div>
+              <div id="${this.p}-recoveryPanel" class="space-y-2">
+                <p id="${this.p}-recoveryStatus" role="status" class="text-xs text-slate-600">Temporary recovery is stored on this device and can be restored in this tab for up to 2 hours after the last save. Expired copies are removed when the site next opens. Clear after submitting; sign out of shared devices.</p>
+                <button type="button" id="${this.p}-restoreAttempt" hidden class="px-3 py-2 rounded-lg bg-blue-700 text-white text-sm font-bold">Restore previous recording</button>
+                <button type="button" id="${this.p}-discardAttempt" hidden class="px-3 py-2 rounded-lg border text-sm font-semibold">Discard saved copy</button>
+                <details id="${this.p}-downloadTroubleshooting" hidden class="rounded-xl border border-slate-200 bg-white p-3">
+                  <summary class="cursor-pointer text-sm font-semibold text-[#164b9b] focus-visible:outline-blue-500">Having trouble downloading?</summary>
+                  <div class="pt-3 space-y-3">
+                    <p class="text-sm text-slate-600">Keep this tab open. You do not need to record again because a download failed.</p>
+                    <div id="${this.p}-exportLinks" class="hidden rounded-xl border border-blue-200 bg-blue-50 p-3 space-y-2" aria-label="Prepared individual download links"></div>
+                    <div class="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    id="${this.p}-downloadTextBtn"
+                    disabled
+                    class="px-4 py-3 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-800 font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-2 transition disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    <span>📄</span>
+                    <span id="${this.p}-downloadTextBtnText">${t('downloadTextBtn')}</span>
+                  </button>
+                    </div>
+                    <div class="border-t border-slate-200 pt-3 space-y-2">
+                      <p class="text-xs font-semibold text-slate-700">Emergency recovery · Ask your teacher before submitting</p>
+                      <div class="flex flex-wrap gap-2">
+                        <button type="button" id="${this.p}-rescueOriginal" hidden class="px-3 py-2 rounded-lg border text-sm font-semibold">Save original audio</button>
+                        <button type="button" id="${this.p}-rescueReport" hidden class="px-3 py-2 rounded-lg border text-sm font-semibold">Save current TXT report</button>
+                      </div>
+                      <p class="text-xs text-slate-500">Emergency files may contain incomplete peer feedback. The original audio may be WebM or another native browser format.</p>
+                    </div>
+                  </div>
+                </details>
+              </div>
               <!-- Automatic English Grammar & Speaking Feedback Loop (Shown After Stopping) -->
               <div id="${this.p}-feedbackContainer" class="hidden space-y-4 pt-2">
                 <!-- Encouraging Summary Banner -->
@@ -4696,7 +4736,7 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
         }
         this.el('startBtn').addEventListener('click', () => this.startRecording());
         this.el('stopBtn').addEventListener('click', () => this.stopRecording());
-        this.el('clearBtn').addEventListener('click', () => this.resetRecording());
+        this.el('clearBtn').addEventListener('click', () => {if(this.audioBlob||this.isRecording||this.savedRecovery)openReattemptModal(()=>this.resetRecording());else this.resetRecording();});
 
         this.el('reattemptBtn').addEventListener('click', () => {
           openReattemptModal(() => this.resetRecording());
@@ -4712,8 +4752,9 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
           this.clearExportLinks();
           this.el('downloadConfirm').classList.add('hidden');
           this.refreshPeerGate();
+          this.queueRecovery();
         });
-        peerSection.addEventListener('change',()=>this.refreshPeerGate());
+        peerSection.addEventListener('change',()=>{this.refreshPeerGate();this.queueRecovery(true);});
         this.renderFrenchPeerChecklist();
       }
 
@@ -4921,6 +4962,49 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
         this.el('peerTitle1').textContent=solo?`Classmate → ${first} · Feedback for ${first}`:`${first} → ${second} · Feedback for ${second}`;
         this.el('peerTitle2').textContent=`${second} → ${first} · Feedback for ${first}`;
       }
+      initRecovery(){
+        this.recoveryQueue=Promise.resolve();this.recoveryTimer=null;this.savedRecovery=null;this.recoveryLoading=true;this.el('startBtn').disabled=true;
+        this.el('restoreAttempt').onclick=()=>this.restoreRecovery();
+        this.el('discardAttempt').onclick=()=>openReattemptModal(()=>this.resetRecording());
+        this.el('rescueOriginal').onclick=()=>{if(this.audioBlob?.size&&!this.isRecording&&!this.isStopping){this.triggerBrowserDownload(this.audioBlob,this.getExportSlug()+'_original.'+this.audioExt);this.showDownloadConfirmation('Original audio download requested. Check Downloads.');}};
+        this.el('rescueReport').onclick=()=>{if(this.audioBlob?.size&&!this.isRecording&&!this.isStopping){const report=this.buildTextReport(true);this.triggerBrowserDownload(new Blob([report],{type:'text/plain;charset=utf-8'}),this.getExportSlug()+'_recovery.txt');}};
+        this.exportDeadline(oralRecovery.get(this.cfg.id),4000,'Recovery check').then(v=>{if(v&&!this.audioBlob&&!this.isRecording&&!this.startPending){this.savedRecovery=v;this.el('restoreAttempt').hidden=false;this.el('discardAttempt').hidden=false;this.el('startBtn').disabled=true;this.el('recoveryStatus').textContent='A previous recording is available in this tab. Restore it or discard it before starting another.';}}).catch(()=>{this.el('recoveryStatus').textContent='Temporary browser recovery is unavailable. Keep this tab open until submission is complete.';}).finally(()=>{this.recoveryLoading=false;this.refreshPeerGate();});
+      }
+      queueRecovery(immediate=false){
+        if(!this.audioBlob?.size||this.isRecording||this.isStopping)return;
+        clearTimeout(this.recoveryTimer);
+        if(!immediate){this.recoveryTimer=setTimeout(()=>this.queueRecovery(true),250);return;}
+        const fields={};for(const k of oralSetupFields){const x=this.el(k);if(x)fields[k]={value:x.value,label:x.selectedOptions?.[0]?.textContent||''};}
+        const peers=[1,2].map(n=>({name:this.el('peerName'+n).value,praise:this.el('peerPraise'+n).value,improve:this.el('peerImprove'+n).value,confirm:this.el('peerConfirm'+n).checked,answers:[...this.el('peerChecks'+n).querySelectorAll('input:checked')].map(x=>[x.dataset.peerCheck,x.value])}));
+        const snap={audio:this.audioBlob,ext:this.audioExt,fields,mode:this.taskMode,transcript:this.el('transcriptBox').value,seconds:this.secondsElapsed,speakerSeconds:[...this.speakerSeconds],turns:this.speakerTurns,peers,criteria:this.peerCriteria,feedback:this.lastFeedbackReport,requirements:this.lastPromptRequirements,recordedAt:this.recordedAt};
+        const generation=this.recoveryGeneration||0;
+        this.recoveryQueue=this.recoveryQueue.catch(()=>{}).then(async()=>{if(generation!==(this.recoveryGeneration||0))return;await this.exportDeadline(oralRecovery.put(this.cfg.id,snap),5000,'Recovery save');if(generation===(this.recoveryGeneration||0)){this.el('recoveryStatus').textContent='Recovery copy saved on this device (same tab, up to 2 hours after last save). Verify both files before clearing.';}}).catch(()=>{if(generation===(this.recoveryGeneration||0))this.el('recoveryStatus').textContent='Could not save a recovery copy. Recording remains in this tab; download before closing.';});
+      }
+      async restoreRecovery(){
+        if(this.isRecording||this.isStopping||this.startPending||this.audioBlob)return;
+        const v=this.savedRecovery;if(!v?.audio?.size)return;
+        if(v.expires<=Date.now()){await this.forgetRecovery();return;}
+        try{
+          this.setTaskMode(v.mode==='pair'?'pair':'solo');
+          document.querySelectorAll(`input[name="${this.p}-taskMode"]`).forEach(x=>x.checked=x.value===this.taskMode);
+          for(const [k,item] of Object.entries(v.fields)){const x=this.el(k);if(!x)continue;if(x.tagName==='SELECT'&&![...x.options].some(o=>o.value===item.value))x.add(new Option(item.label||item.value,item.value));x.value=item.value;}
+          this.audioBlob=v.audio;this.audioExt=v.ext;this.recordedAt=v.recordedAt;this.committedTranscript=v.transcript||'';this.interimTranscript='';this.secondsElapsed=v.seconds||0;this.speakerSeconds=v.speakerSeconds||[0,0];this.speakerTurns=v.turns||1;
+          this.renderTranscript();this.updateTimerDisplay();this.updateParticipation();this.updateTargetProgress();this.updateSpeakerBadges();this.lockRecordingSetup(true);
+          this.applyFinishedAudio();
+          const same=JSON.stringify((v.criteria||[]).map(c=>c.key))===JSON.stringify((this.peerCriteria||[]).map(c=>c.key));
+          v.peers.forEach((peer,i)=>{const n=i+1;this.el('peerName'+n).value=peer.name;this.el('peerPraise'+n).value=peer.praise;this.el('peerImprove'+n).value=peer.improve;for(const x of this.el('peerChecks'+n).querySelectorAll('input'))x.checked=peer.answers.some(([k,val])=>k===x.dataset.peerCheck&&val===x.value);this.el('peerConfirm'+n).checked=same&&peer.confirm;});
+          this.lastFeedbackReport=v.feedback;this.lastPromptRequirements=v.requirements||[];
+          try{this.runGrammarFeedback();}catch(e){console.warn('Feedback restore:',e);}
+          this.setStatusBadge('finished',t('finishedBadge'));this.savedRecovery=null;this.el('restoreAttempt').hidden=true;this.el('discardAttempt').hidden=true;this.refreshPeerGate();this.queueRecovery(true);
+          this.showDownloadConfirmation(same?'Recording restored. No need to record again.':'Recording restored. Review any updated peer criteria before export.');
+        }catch(e){console.error(e);this.el('recoveryStatus').textContent='Recovery could not fully restore the form. Keep this tab open and ask your teacher.';if(this.audioBlob?.size)this.refreshPeerGate();}
+      }
+      async forgetRecovery(){
+        clearTimeout(this.recoveryTimer);this.recoveryGeneration=(this.recoveryGeneration||0)+1;this.savedRecovery=null;
+        this.el('restoreAttempt').hidden=true;this.el('discardAttempt').hidden=true;
+        this.recoveryQueue=this.recoveryQueue.catch(()=>{}).then(()=>oralRecovery.remove(this.cfg.id));
+        try{await this.exportDeadline(this.recoveryQueue,6000,'Recovery deletion');this.el('recoveryStatus').textContent='Temporary recovery copy cleared.';}catch(_){this.el('recoveryStatus').textContent='Could not clear browser storage. Sign out of this shared Chromebook when finished.';}
+      }
       peerNamesValid() {
         const norm=s=>s.trim().replace(/\s+/g,' ').toLowerCase();
         const a=norm(this.el('student1Input').value);
@@ -4937,6 +5021,10 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
         this.el('peerFeedbackSection').classList.toggle('hidden',!hasAudio);
         this.el('retryWrap').classList.toggle('hidden',!hasAudio);
         const enabled=complete && !this.exportBusy;
+        this.el('rescueOriginal').hidden=!hasAudio;this.el('rescueReport').hidden=!hasAudio;
+        const troubleshooting=this.el('downloadTroubleshooting');troubleshooting.hidden=!hasAudio;if(!hasAudio)troubleshooting.open=false;
+        this.el('downloadAudioBtn').hidden=!hasAudio||!this.backupRevealed;
+        this.el('startBtn').disabled=!!this.audioBlob||!!this.savedRecovery||this.isRecording||this.isStopping||!!this.exportBusy||!!this.startPending||!!this.recoveryLoading;
         if(!complete && !this.exportBusy)this.clearExportLinks();
         ['downloadBothBtn','downloadAudioBtn','downloadTextBtn'].forEach(k=>this.el(k).disabled=!enabled);
         const status=this.el('peerGateStatus');
@@ -4950,7 +5038,7 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
           if(missing)pending.push(who+': '+missing+' unanswered criteria');
           if(!this.el('peerConfirm'+n).checked)pending.push(who+': final confirmation missing');
         }
-        status.textContent=this.isStopping?'Finishing recording…':!hasAudio?'🔒 Record first, then complete peer evaluation.':this.exportBusy?'Preparing files — please keep this tab open.':complete?'✓ Peer evaluation complete. Choose either download option.':'🔒 '+pending.join(' · ');
+        status.textContent=this.isStopping?'Finishing recording…':!hasAudio?'🔒 Record first, then complete peer evaluation.':this.exportBusy?'Preparing files — please keep this tab open.':complete?(this.backupRevealed?'✓ Peer evaluation complete. Retry MP3 + PDF or use the backup.':'✓ Peer evaluation complete. Download MP3 + PDF.'):'🔒 '+pending.join(' · ');
         status.className='rounded-lg border p-3 text-sm font-semibold '+(complete?'bg-emerald-50 border-emerald-200 text-emerald-900':'bg-amber-50 border-amber-200 text-amber-900');
       }
       canDownload() {
@@ -5605,11 +5693,13 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
       }
 
       async startRecording() {
-        if (this.isRecording || this.isStopping || this.exportBusy || this.startPending) return;
+        if (this.isRecording || this.isStopping || this.exportBusy || this.startPending || this.audioBlob || this.savedRecovery || this.recoveryLoading) return;
         if (!this.validateStudentInputs()) return;
         const a=this.el('student1Input').value.trim(), b=this.el('student2Input').value.trim();
         if(!a || (this.taskMode==='pair'&&(!b||a.replace(/\s+/g,' ').toLowerCase()===b.replace(/\s+/g,' ').toLowerCase()))){this.setBannerKey('warning','bannerNameRequired');this.el('peerGateStatus').textContent='Enter distinct student names before recording.';this.el('student2Input').focus();return;}
         this.startPending=true;
+        this.primaryDownloadAttempts=0;this.backupRevealed=false;
+        this.recordedAt=null;
         this.lockRecordingSetup(true);
 
         if (this.audioUrl) {
@@ -5742,7 +5832,7 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
           await this.releaseCaptureResources();
           this.lockRecordingSetup(false);
           this.setBannerKey('error', 'bannerMicDenied');
-        } finally { this.startPending=false; }
+        } finally { this.startPending=false;this.refreshPeerGate(); }
       }
 
       startSpeechRecognition() {
@@ -5906,8 +5996,8 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
         this.setStatusBadge('finished', t('finishedBadge'));
         this.setBannerKey('info', 'bannerEncoding');
 
-        try { await this.finalizeAudioEncoding(); this.runGrammarFeedback(); }
-        finally { this.isStopping = false; if(!this.audioBlob?.size)this.lockRecordingSetup(false); this.refreshPeerGate(); }
+        try { await this.finalizeAudioEncoding(); if(this.audioBlob?.size){this.recordedAt=new Date().toISOString();try{this.runGrammarFeedback();}catch(e){console.warn('Feedback generation failed:',e);}} }
+        finally { this.isStopping = false; if(!this.audioBlob?.size)this.lockRecordingSetup(false); this.refreshPeerGate();this.queueRecovery(true); }
       }
 
       async finalizeAudioEncoding() {
@@ -5942,21 +6032,9 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
           return;
         }
 
-        const targetRate = 44100;
+        const targetRate = 24000;
         const resampledPcm = this.resampleLinear(mergedPcm, this.inputSampleRate, targetRate);
-
-        try {
-          if (typeof window.lamejs !== 'undefined' && window.lamejs.Mp3Encoder) {
-            this.audioBlob = this.encodeMp3(resampledPcm, targetRate, 128);
-            this.audioExt = 'mp3';
-          } else {
-            throw new Error('lamejs unavailable');
-          }
-        } catch (err) {
-          console.warn('Falling back to pure-audio WAV encoding:', err);
-          this.audioBlob = this.encodeWav(resampledPcm, targetRate);
-          this.audioExt = 'wav';
-        }
+        this.audioBlob=this.encodeWav(resampledPcm,targetRate);this.audioExt='wav';
 
         this.applyFinishedAudio();
         this.pcmChunks = [];
@@ -6193,6 +6271,8 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
 
       async resetRecording() {
         if(this.exportBusy || this.isStopping || this.startPending)return;
+        await this.forgetRecovery();
+        this.primaryDownloadAttempts=0;this.backupRevealed=false;
         this.lockRecordingSetup(false);
         if (this.isRecording) {
           await this.stopRecording(true);
@@ -6255,7 +6335,7 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
 
       getExportSlug() {
         const safe = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,55);
-        const day = new Date().toLocaleDateString('en-CA').replace(/\//g,'-');
+        const day = new Date(this.recordedAt||Date.now()).toLocaleDateString('en-CA').replace(/\//g,'-');
         const names = this.getStudentSlug();
         const taskTitle = this.cfg.id==='french' ? (FRENCH_QUICK_TASKS.find(x=>x.id===this.el('quickTask')?.value)?.title || this.el('assignmentInput').value) :
           (OTHER_GUIDED[this.cfg.id] ? (OTHER_GUIDED[this.cfg.id].tasks.find(x=>x[0]===this.el('guidedTask')?.value)?.[2] || this.el('assignmentInput').value) : this.el('assignmentInput').value);
@@ -6263,18 +6343,19 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
         return [names, safe(taskTitle)||'Speaking_Task', safe(this.el('periodSelect').value), day].filter(Boolean).join('_').slice(0,180);
       }
 
-      buildTextReport() {
+      buildTextReport(emergency=false) {
         const m=STUDIO_META[this.cfg.id];
         const s1=this.el('student1Input').value.trim();
         const s2=this.el('student2Input').value.trim();
         const studentsLine = [s1,...(this.taskMode==='pair'?[s2]:[])].filter(Boolean).join(' & ') || '—';
         const row=(label,value)=>`${label} : ${value || '—'}`;
-        const dateTimeStr=new Date().toLocaleString(m.lang);
+        const dateTimeStr=new Date(this.recordedAt||Date.now()).toLocaleString(m.lang);
         const transcriptBody=this.el('transcriptBox').value.trim() || m.noText;
         const result=[
           '===========================================================',
           'Bayside High School · Studio Oral',
           '===========================================================',
+          ...(emergency&&!this.peerReviewComplete()?['EMERGENCY RECOVERY — peer review incomplete; teacher verification required.']:[]),
           row(m.language,this.cfg.title),row(m.name,studentsLine),
           row(m.task,this.taskMode==='pair'?m.pair:m.solo),
           row(m.course,this.el('courseSelect').selectedOptions[0]?.textContent),
@@ -6288,7 +6369,7 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
           row(m.date,dateTimeStr),row(m.duration,this.formatTime(this.secondsElapsed)),
           '-----------------------------------------------------------',m.transcript,
           '-----------------------------------------------------------',transcriptBody,'',
-          ...(this.peerReviewComplete() ? [
+          ...((this.peerReviewComplete()||emergency) ? [
             '-----------------------------------------------------------',
             'PEER FEEDBACK / PARTNER CHECKLIST',
             '-----------------------------------------------------------',
@@ -6304,7 +6385,7 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
               }) : ['Checklist changed after recording; please review the current task.'];
               return [
                 `${evaluator} → ${recipient}`,
-                "Evaluator confirmed they listened and completed this review.",
+                this.el('peerConfirm'+n).checked ? "Evaluator confirmed they listened and completed this review." : "Evaluator confirmation incomplete — emergency recovery.",
                 ...assessments,
                 `What my partner did well: ${this.el('peerPraise' + n).value.trim() || 'Not provided'}`,
                 `One thing my partner can improve: ${this.el('peerImprove' + n).value.trim() || 'Not provided'}`,
@@ -6339,15 +6420,16 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
       // Local, independently recoverable exports. The original recording is never replaced.
       clearExportLinks() {
         for(const url of (this.exportLinkUrls||[])) URL.revokeObjectURL(url);
-        this.exportLinkUrls=[];
+        this.exportLinkUrls=[];this.preparedFiles=new Map();
         const box=this.el('exportLinks'); if(box){box.replaceChildren();box.classList.add('hidden');}
       }
       publishExportFiles(files) {
-        this.clearExportLinks();
+        const merged=new Map(this.preparedFiles||[]);for(const [blob,name] of files)merged.set(name,blob);
+        this.clearExportLinks();this.preparedFiles=merged;
         const box=this.el('exportLinks');
         const msg=document.createElement('p');msg.className='text-sm font-semibold text-blue-900';
         msg.textContent='If either automatic download is blocked, save each file separately using these links:';box.append(msg);
-        for(const [blob,name] of files){
+        for(const [name,blob] of merged){
           const url=URL.createObjectURL(blob);this.exportLinkUrls.push(url);
           const link=document.createElement('a');link.href=url;link.download=name;link.className='block text-sm font-semibold text-blue-800 underline break-all';link.textContent=name;box.append(link);
         }
@@ -6374,7 +6456,7 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
         const source=this.audioBlob;
         if(!source?.size)throw new Error('No audio recording available.');
         if(this.audioExt==='mp3' && /mpeg|mp3/i.test(source.type))return source;
-        for(let i=0;i<24&&!window.lamejs?.Mp3Encoder;i++)await new Promise(r=>setTimeout(r,125));
+        if(!window.lamejs?.Mp3Encoder)await this.exportDeadline(window.studioEncoderReady||Promise.resolve(false),8500,'MP3 encoder loading').catch(()=>{});
         if(!window.lamejs?.Mp3Encoder)throw new Error('MP3 encoder unavailable. Use WAV + TXT.');
         const {mono,rate}=await this.decodeExportAudio(source);
         const pcm=this.resampleLinear(mono,rate,44100);
@@ -6430,27 +6512,44 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
         images.forEach((im,i)=>{const p=3+i*3,content=bytes('q\n612 0 0 792 0 0 cm\n/Im0 Do\nQ\n');obj(p,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Im0 ${p+1} 0 R >> >> /Contents ${p+2} 0 R >>`);obj(p+1,`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.data.length} >>`,im.data);obj(p+2,`<< /Length ${content.length} >>`,content);});
         const startxref=length;push('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');for(let i=1;i<offsets.length;i++)push(String(offsets[i]).padStart(10,'0')+' 00000 n \n');push('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+startxref+'\n%%EOF\n');return new Blob(chunks,{type:'application/pdf'});
       }
+      revealBackup(){
+        this.backupRevealed=true;
+        this.el('downloadAudioBtn').hidden=false;
+        this.el('downloadTroubleshooting').open=true;
+      }
       async exportPair(primary) {
         if(!this.canDownload())return;
+        if(primary){
+          this.primaryDownloadAttempts=(this.primaryDownloadAttempts||0)+1;
+          if(this.primaryDownloadAttempts>=2)this.revealBackup();
+        }else if(!this.backupRevealed){return;}
         const slug=this.getExportSlug(),report=this.buildTextReport();
-        const txt=new Blob([report],{type:'text/plain;charset=utf-8'});
-        const files=[];this.clearExportLinks();this.setDownloadButtonsEnabled(false);
+        // On a retry, use prepared files immediately in the click handler, without
+        // waiting for conversion again. Chrome can still block multiple downloads.
+        const names=[slug+'_transcription.'+(primary?'pdf':'txt'),slug+'_audio.'+(primary?'mp3':'wav')];
+        if(names.every(name=>this.preparedFiles?.get(name)?.size)){
+          try{
+            for(const name of names)this.triggerBrowserDownload(this.preparedFiles.get(name),name);
+            this.showDownloadConfirmation(primary?'MP3 + PDF download requested again. If either file is missing, use the individual links or WAV + TXT.':'WAV + TXT download requested again. Check Downloads or use the individual links.');
+          }catch(error){this.revealBackup();this.showDownloadConfirmation('Download could not finish. Your recording is preserved. Use the individual links or backup.');}
+          this.refreshPeerGate();return;
+        }
+        const txt=new Blob([report],{type:'text/plain;charset=utf-8'}),files=[],errors=[];
+        this.setDownloadButtonsEnabled(false);
         this.showDownloadConfirmation(primary?'Preparing MP3 + PDF…':'Preparing WAV + TXT…');
+        const prepare=async(name,fn)=>{try{const cached=this.preparedFiles?.get(name);const blob=cached||await fn();if(!blob?.size)throw new Error('Empty file');files.push([blob,name]);this.publishExportFiles([[blob,name]]);}catch(e){errors.push(name.split('.').pop().toUpperCase()+': '+(e?.message||'Preparation failed'));}};
         try{
           await new Promise(r=>setTimeout(r,0));
-          // Prepare report first; preserve it even if audio conversion fails.
-          if(primary)files.push([await this.buildPdfReport(report),slug+'_transcription.pdf']);
-          else files.push([txt,slug+'_transcription.txt']);
-          this.showDownloadConfirmation(primary?'Report ready — preparing MP3…':'Report ready — preparing WAV…');
-          files.push([primary?await this.getMp3ExportBlob():await this.getWavExportBlob(),slug+'_audio.'+(primary?'mp3':'wav')]);
-          this.publishExportFiles(files);
+          await prepare(slug+'_transcription.'+(primary?'pdf':'txt'),()=>primary?this.buildPdfReport(report):Promise.resolve(txt));
+          if(primary&&errors.length)this.publishExportFiles([[txt,slug+'_transcription.txt']]);
+          this.showDownloadConfirmation('Preparing audio. Keep this tab open. Ready files are available under troubleshooting.');
+          await prepare(slug+'_audio.'+(primary?'mp3':'wav'),()=>primary?this.getMp3ExportBlob():this.getWavExportBlob());
           for(const [blob,name] of files)this.triggerBrowserDownload(blob,name);
-          this.showDownloadConfirmation('Both files prepared. Check your Downloads folder; use the individual links below if either file is missing.');
+          if(errors.length)this.revealBackup();
+          this.showDownloadConfirmation(errors.length?errors.join(' · ')+' — Ready files remain under troubleshooting. Try the backup option or original audio. Do not rerecord.':primary?(this.backupRevealed?'MP3 + PDF download requested. If either is missing, use the individual links or WAV + TXT.':'MP3 + PDF download requested. Check Downloads for both files. If either is missing, click MP3 + PDF once more.'):'WAV + TXT download requested. Check Downloads for both files. If either is missing, use the individual links.');
         }catch(error){
-          console.error('Export failed:',error);
-          if(!files.length)files.push([txt,slug+'_transcription.txt']);
-          this.publishExportFiles(files);
-          this.showDownloadConfirmation((error?.message||'Export failed.')+(primary?' Choose WAV + TXT or save the available report below.':' Save the available report below and retry WAV. Do not clear your recording.'));
+          console.error('Export failed:',error);this.revealBackup();
+          this.showDownloadConfirmation('Download could not finish. Your recording is preserved. Try the backup option or use troubleshooting.');
         }finally{this.setDownloadButtonsEnabled(true);}
       }
       downloadBoth(){return this.exportPair(true);}
@@ -6725,14 +6824,16 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
       for (const [key, config] of Object.entries(LANGUAGE_CONFIGS)) {
         recorders[key] = new LanguageRecorderController(config);
       }
+      oralRecovery.purge().catch(()=>{});
       initHomeShowcase();
 
       // Consistent English interface; course selection controls the spoken language.
       setUiLanguage('en');
     }
 
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')for(const r of Object.values(recorders))r.queueRecovery(true);});
     window.addEventListener('beforeunload', e => {
-      if (Object.values(recorders).some(r=>r.isRecording)) {
+      if (Object.values(recorders).some(r=>r.isRecording||r.isStopping||r.exportBusy||r.audioBlob?.size)) {
         e.preventDefault(); e.returnValue = '';
       }
     });
