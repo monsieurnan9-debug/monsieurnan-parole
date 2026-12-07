@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Studio Oral • Bayside High School World Languages Recording Studio</title>
-  <meta name="studio-version" content="2026-12-04-separate-downloads">
+  <meta name="studio-version" content="2026-12-07-explicit-selection-models-peer-review">
 
   <!-- Google Fonts: Inter + CJK Fonts (Simplified Chinese, Japanese, Korean) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -55,6 +55,9 @@
     .studio-enhancement :is(input,select,textarea,button):focus-visible,
     button:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
     @media (prefers-reduced-motion: reduce) { .view-panel:not(.hidden), .animate-pulse-dot { animation: none !important; } }
+    .studio-missing{outline:3px solid #dc2626!important;outline-offset:3px;background:#fff1f2!important;border-color:#dc2626!important;scroll-margin-top:160px;}
+    button[data-blocked="true"]{box-shadow:inset 0 0 0 2px #b45309;}
+    .studio-model-reading{font-size:13px;color:#52647a;line-height:1.65;white-space:pre-wrap;margin-top:6px;}
     /* Base typography & smooth scrolling */
     html {
       scroll-behavior: smooth;
@@ -251,6 +254,8 @@
 #floatingMissionText p{margin:0;flex:1 1 260px;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;}
 #floatingMissionText p[lang="en"]{color:#43536a;}
 /* Compact is a genuine preview; expanded is a readable, scrollable task panel. */
+#floatingMission[data-review-collapsed="true"] #floatingMissionText{display:none!important;}
+#floatingMission[data-review-collapsed="true"] .floating-mission-head{margin-bottom:0;}
 #floatingMission[data-expanded="false"] #floatingMissionText{display:block;max-height:2.9em;overflow:auto;font-size:13px;}
 #floatingMission[data-expanded="false"] #floatingMissionText p{display:block;line-height:1.45;}
 #floatingMission[data-expanded="true"] #floatingMissionText{display:block;box-sizing:border-box;min-height:min(100px,20vh);max-height:45vh;padding:10px 8px;font-size:15px;line-height:1.55;background:#fff;border:1px solid #dce6f2;border-radius:8px;}
@@ -3855,15 +3860,14 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
       '我一边吃饭，一边听音乐。':'wǒ yì biān chī fàn, yì biān tīng yīn yuè.'
     });
     function chinesePinyinStage(taskId,unitId,courseNumber) {
+      if(courseNumber==='')return 'none';
       if(Number(courseNumber)===0)return 'full';
       if(Number(courseNumber)>=2)return 'none';
       const text=String(taskId||unitId||'');
       const m=/ic-packet-l(\d+)/.exec(text);
       const lesson=m?Number(m[1]):0;
-      if(!lesson)return 'none';
-      if(lesson<=8)return 'full';
-      if(lesson<=10)return 'titles';
-      if(lesson<=12)return 'keywords';
+      if(!lesson)return /^c2q[12]$/.test(unitId)?'full':'none';
+      if(lesson<=10)return 'full';
       return 'none';
     }
     function chinesePinyin(text){return CHINESE_PINYIN[String(text||'').trim()]||'';}
@@ -3886,6 +3890,21 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
       return {put:(id,value)=>tx('readwrite',st=>st.put({...value,expires:Date.now()+TTL},key(id))),remove:id=>tx('readwrite',st=>st.delete(key(id))),async get(id){const v=await tx('readonly',st=>st.get(key(id)));if(v&&v.expires>Date.now())return v;if(v)await this.remove(id);return null;},purge:()=>tx('readwrite',st=>{const r=st.openCursor();r.onsuccess=()=>{const c=r.result;if(c){if(!c.value.expires||c.value.expires<=Date.now())c.delete();c.continue();}};})};
     })();
     const oralSetupFields=['student1Input','student2Input','dialectSelect','courseSelect','periodSelect','targetSelect','topicSelect','assignmentInput','promptInput','quickCourse','quickUnit','quickTask','guidedCourse','guidedUnit','guidedTask','packetCourse','packetUnit','packetDay'];
+
+    const STUDIO_MODEL_BANK = {"spanish":{"s-greet":["¡Hola! Me llamo Elena. Soy de Nueva York. ¿Cómo estás? Mucho gusto."],"s-school":["Tengo matemáticas a las ocho y español a las diez. Mi clase favorita es español porque es interesante."],"s-family":["Vivo en Queens con mi madre y mi hermano. Mi madre es simpática y mi hermano es alto. Nuestra casa está cerca de la escuela."],"s-food":["Buenos días. Quiero dos manzanas y una naranja, por favor. ¿Cuánto cuestan? Gracias."],"s-leisure":["En mi tiempo libre juego al fútbol y escucho música. Prefiero escuchar música porque me relaja."],"s-city":["Voy a la biblioteca. Primero camino dos cuadras y después doblo a la derecha. Está cerca del parque."],"s-ec2-1":["En mi comunidad hay un club de arte. Nos reunimos los viernes y pintamos juntos. ¿Quieres participar conmigo?"],"s-ec2-2":["¿Cómo llego a la tienda? Sigue recto y dobla a la izquierda. Está al lado del banco. Puedes pagar con tarjeta o en efectivo."],"s-cooking":["En mi familia preparamos arroz con pollo. Necesitamos arroz, pollo y verduras. Primero cortamos las verduras; después cocinamos todo."],"s-nature":["En el parque hay árboles y un lago. Debemos recoger la basura y ahorrar agua porque los animales necesitan un ambiente limpio."],"s-history":["Machu Picchu es un sitio histórico de Perú. Los incas construyeron la ciudad. Es importante porque nos ayuda a comprender su historia."],"s-advanced":["En mi opinión, el transporte público es importante porque reduce la contaminación. Por ejemplo, muchas personas pueden viajar en un solo autobús. Sin embargo, se necesita un servicio frecuente."],"s-free":["Quiero hablar de la música. Escucho música todos los días y me gusta compartir canciones con mis amigos."],"s-packet-u5-d01":["A: ¿Qué hay en tu barrio? B: Hay una biblioteca grande y un parque tranquilo. ¿Y en el tuyo? A: Hay un mercado pequeño y una escuela moderna."],"s-packet-u5-d02":["A: ¿Cómo es tu casa ideal? B: Es moderna, de madera y piedra. Un arquitecto local la construyó. ¿Y la tuya? A: La mía es antigua y de ladrillo."],"s-packet-u5-d03":["A: Hay muchos coches, un atasco y autobuses retrasados. Recomiendo tomar el metro y salir más temprano. B: ¿Dónde hay más tráfico? A: Cerca de la escuela."],"s-packet-u5-d04":["A: Para mí, la honestidad y el respeto son importantes. B: Estoy de acuerdo con el respeto, pero considero que la solidaridad también es esencial. A: Entiendo tu punto de vista."],"s-packet-u5-d05":["Hola, Camila. En mi ciudad hay una biblioteca y muchos parques. Hay mucho tráfico; te recomiendo usar el metro. Para mí, el respeto es muy importante."],"s-packet-u5-d06":["A: ¿Dónde vivías a los ocho años? B: Vivía en Queens. Los fines de semana jugaba al fútbol, comía arroz y leía todos los días. ¿Y tú?"],"s-packet-u5-d07":["A: ¿Cómo eras de pequeño? B: Era tímido. Vivía en Queens, iba al parque los sábados y veía dibujos animados. ¿Y tú?"],"s-packet-u5-d08":["Era un día soleado y estábamos en el parque. Mientras jugábamos, de repente empezó a llover. Corrimos a casa y nos reímos mucho. Fue inolvidable."],"s-packet-u5-d09":["Según la leyenda, Manco Cápac y Mama Ocllo salieron del lago Titicaca. Mientras buscaban un lugar para vivir, llevaron una vara de oro. Finalmente llegaron a Cusco, donde la vara se hundió en la tierra."],"s-packet-u5-d10":["Una vez quería visitar un museo, pero no pude porque estaba cerrado. Conocí a una amiga en el parque y pasamos la tarde juntas."],"s-packet-u5-d11":["En mi opinión, esta tradición es importante. En la primera lectura se explica ___. La segunda lectura muestra ___. Finalmente, la tercera lectura presenta ___. Por eso, considero que ___."],"s-packet-u5-d12":["Era una mañana fría. Ana caminaba a la escuela cuando encontró una carta en la calle. Quería devolverla, pero no sabía a quién pertenecía. De repente, un niño buscó algo cerca de ella. Ana le mostró la carta. Era suya. El niño sonrió y los dos llegaron juntos a clase."],"s-packet-u5-d01-exit":["En mi barrio hay una biblioteca grande, un parque tranquilo, un mercado y una escuela. Te recomiendo visitar el parque porque puedes descansar allí."],"s-packet-u5-d03-exit":["Voy a la escuela en autobús. Hay mucho tráfico cerca de la avenida y a veces llego tarde. Recomiendo salir temprano o tomar el metro."],"s-packet-u5-d04-exit":["Para mí, el respeto y la solidaridad son importantes. En mi familia comemos juntos los domingos. Creo que esta costumbre nos ayuda a estar unidos."],"s-packet-u5-d07-exit":["Cuando era pequeño, era tímido y vivía en Queens. Los sábados iba al parque con mi familia y veía dibujos animados por la tarde."],"s-packet-u5-d09-exit":["Según la leyenda, Manco Cápac y Mama Ocllo salieron del lago Titicaca. Buscaban un lugar para fundar una ciudad. Mientras viajaban, llevaron una vara de oro. Finalmente, la vara se hundió en la tierra de Cusco y allí fundaron la ciudad."],"s-packet-u5-d10-exit":["El verano pasado estuve en Boston y conocí a una amiga. Quería visitar un museo, pero no pude porque estaba cerrado. Al final pudimos caminar por el parque."]},"chinese":{"c-intro":["你好！我叫小明。我是美国人，也是学生。你叫什么名字？","Nǐ hǎo! Wǒ jiào Xiǎomíng. Wǒ shì Měiguó rén, yě shì xuésheng. Nǐ jiào shénme míngzi?"],"c-family":["我家有四口人。我有一个哥哥。我妈妈是老师，她今年四十岁。","Wǒ jiā yǒu sì kǒu rén. Wǒ yǒu yí ge gēge. Wǒ māma shì lǎoshī, tā jīnnián sìshí suì."],"c-hobby":["我喜欢听音乐，也喜欢打球。我们周末一起打球，好吗？","Wǒ xǐhuan tīng yīnyuè, yě xǐhuan dǎ qiú. Wǒmen zhōumò yìqǐ dǎ qiú, hǎo ma?"],"c-visit":["请进！请坐。你想喝什么？我想喝茶，谢谢！","Qǐng jìn! Qǐng zuò. Nǐ xiǎng hē shénme? Wǒ xiǎng hē chá, xièxie!"],"c-meet":["你明天有空吗？我下午三点有课。我们四点见面，好吗？","Nǐ míngtiān yǒu kòng ma? Wǒ xiàwǔ sān diǎn yǒu kè. Wǒmen sì diǎn jiànmiàn, hǎo ma?"],"c-school":["我每天七点起床，八点上课。我学习中文和数学。下课以后我做功课。","Wǒ měitiān qī diǎn qǐchuáng, bā diǎn shàngkè. Wǒ xuéxí Zhōngwén hé shùxué. Xiàkè yǐhòu wǒ zuò gōngkè."],"c-purchase":["我想买这件衣服。多少钱？太贵了，可以便宜一点儿吗？","Wǒ xiǎng mǎi zhè jiàn yīfu. Duōshao qián? Tài guì le, kěyǐ piányi yìdiǎnr ma?"],"c-transit":["我先坐公共汽车，再走路去学校。从我家到学校大约二十分钟。","Wǒ xiān zuò gōnggòng qìchē, zài zǒulù qù xuéxiào. Cóng wǒ jiā dào xuéxiào dàyuē èrshí fēnzhōng."],"c-weather":["今天天气很冷，还下雨了。所以我想在家看电影。"],"c-dinner":["服务员，请给我一碗米饭和一杯茶。我还想点一个菜。谢谢！"],"c-directions":["请问，图书馆怎么走？一直走，然后左转。图书馆在学校旁边。"],"c-art":["我喜欢中国书法，因为它很有意思。我觉得书法不但漂亮，而且能让人静下心来。"],"c-health":["我今天不舒服，头疼，也发烧了。我想去看医生。医生建议我多休息。"],"c-rent":["我想租一个离学校近的房子。房子最好有两个房间，附近有地铁站。"],"c-sports":["我每周打两次篮球。我喜欢运动，因为运动对身体好，还能认识新朋友。"],"c-travel":["我打算暑假去北京旅行。首先我要买机票，然后准备护照，最后去机场。"],"c-review":["我觉得学习外语很有用。比如，我可以和不同国家的人交流，也可以了解他们的文化。"],"c-free":["我想说的是音乐。我每天听音乐，因为音乐让我很开心。"],"ic-packet-l1":["你好！我叫小明。我是学生。你呢？","Nǐ hǎo! Wǒ jiào Xiǎomíng. Wǒ shì xuésheng. Nǐ ne?"],"ic-packet-l2":["我家有四口人。这是我妈妈，她是老师。我有一个哥哥。","Wǒ jiā yǒu sì kǒu rén. Zhè shì wǒ māma, tā shì lǎoshī. Wǒ yǒu yí ge gēge."],"ic-packet-l3":["今天是星期三。我的生日是五月十号。现在八点半。","Jīntiān shì xīngqīsān. Wǒ de shēngrì shì wǔ yuè shí hào. Xiànzài bā diǎn bàn."],"ic-packet-l4":["我喜欢听音乐，也喜欢看电影。我们星期六去看电影，好吗？","Wǒ xǐhuan tīng yīnyuè, yě xǐhuan kàn diànyǐng. Wǒmen xīngqīliù qù kàn diànyǐng, hǎo ma?"],"ic-packet-l6":["你明天有空吗？我下午三点有课。我们四点见面，好吗？","Nǐ míngtiān yǒu kòng ma? Wǒ xiàwǔ sān diǎn yǒu kè. Wǒmen sì diǎn jiànmiàn, hǎo ma?"],"ic-packet-l7":["我觉得中文很有意思。我说得很好，可是写汉字写得很慢。我每天练习。","Wǒ juéde Zhōngwén hěn yǒu yìsi. Wǒ shuō de hěn hǎo, kěshì xiě Hànzì xiě de hěn màn. Wǒ měitiān liànxí."],"ic-packet-l8":["我每天七点起床。我一边吃早饭，一边听音乐。晚上我做功课。","Wǒ měitiān qī diǎn qǐchuáng. Wǒ yìbiān chī zǎofàn, yìbiān tīng yīnyuè. Wǎnshang wǒ zuò gōngkè."],"ic-packet-l9":["我想买一件蓝色的衣服。这件多少钱？有便宜一点儿的吗？","Wǒ xiǎng mǎi yí jiàn lánsè de yīfu. Zhè jiàn duōshao qián? Yǒu piányi yìdiǎnr de ma?"],"ic-packet-l10":["我先坐公共汽车，再坐地铁。从我家到学校大约二十分钟。","Wǒ xiān zuò gōnggòng qìchē, zài zuò dìtiě. Cóng wǒ jiā dào xuéxiào dàyuē èrshí fēnzhōng."],"ic-packet-l11":["今天比昨天冷，还下雨了。我不想出去，想在家看书。"],"ic-packet-l12":["服务员，请给我一碗面和一杯茶。我不吃辣。请问一共多少钱？"],"ic-packet-l13":["请问，图书馆怎么走？从这里一直往前走，然后左转。图书馆就在银行旁边。"],"ic-packet-l16":["我周六下午有空。你愿意跟我一起去看电影吗？如果你不方便，我们可以改到星期天。"],"ic-packet-l17":["我想租一个离学校近的公寓。最好有两个卧室，租金不要太贵。"],"ic-packet-l18":["我每周打两次篮球。虽然有时候很累，但是我觉得运动对身体很好。"],"ic-packet-l19":["我打算暑假去北京旅行。我想参观长城，也想尝尝当地的美食。"],"ic-packet-l20":["我已经买好机票了。到了机场以后，我先办理登机手续，然后过安检。"],"ic-packet-l1-d02":["你贵姓？我姓王。你呢？","Nǐ guìxìng? Wǒ xìng Wáng. Nǐ ne?"],"ic-packet-l1-d03":["我是学生。你呢？我也是学生。","Wǒ shì xuésheng. Nǐ ne? Wǒ yě shì xuésheng."],"ic-packet-l1-d04":["你叫什么名字？我叫王小明。你呢？","Nǐ jiào shénme míngzi? Wǒ jiào Wáng Xiǎomíng. Nǐ ne?"],"ic-packet-l1-d05":["你是老师吗？我不是老师，我是学生。","Nǐ shì lǎoshī ma? Wǒ bú shì lǎoshī, wǒ shì xuésheng."],"ic-packet-l1-d06":["我不是中国人。我是美国人。","Wǒ bú shì Zhōngguó rén. Wǒ shì Měiguó rén."],"ic-packet-l1-d07":["我也是学生。我住在纽约。他住在北京。","Wǒ yě shì xuésheng. Wǒ zhù zài Niǔyuē. Tā zhù zài Běijīng."],"ic-packet-l2-d02":["这是谁？这是我姐姐。她是学生。","Zhè shì shéi? Zhè shì wǒ jiějie. Tā shì xuésheng."],"ic-packet-l2-d03":["这是我的照片。这是我的爸爸。","Zhè shì wǒ de zhàopiàn. Zhè shì wǒ de bàba."],"ic-packet-l2-d04":["这个男孩子是我弟弟。他是学生。","Zhè ge nán háizi shì wǒ dìdi. Tā shì xuésheng."],"ic-packet-l2-d05":["你有哥哥吗？我有一个哥哥，没有弟弟。","Nǐ yǒu gēge ma? Wǒ yǒu yí ge gēge, méiyǒu dìdi."],"ic-packet-l2-d06":["你家有几口人？我家有四口人。我有两个姐姐。","Nǐ jiā yǒu jǐ kǒu rén? Wǒ jiā yǒu sì kǒu rén. Wǒ yǒu liǎng ge jiějie."],"ic-packet-l2-d07":["你爸爸做什么工作？他是医生。我妈妈是老师。","Nǐ bàba zuò shénme gōngzuò? Tā shì yīshēng. Wǒ māma shì lǎoshī."],"ic-packet-l2-d08":["我哥哥和姐姐都是大学生。我是高中生。","Wǒ gēge hé jiějie dōu shì dàxuéshēng. Wǒ shì gāozhōngshēng."]},"japanese":{"j1-6":["友達は背が高いです。目が大きいです。とても親切です。","ともだちは せが たかいです。めが おおきいです。とても しんせつです。"],"j1-7":["土曜日は九時に起きます。十時に友達と公園に行きます。","どようびは くじに おきます。じゅうじに ともだちと こうえんに いきます。"],"j1-8":["教室に机といすがあります。図書館は教室のとなりです。","きょうしつに つくえと いすが あります。としょかんは きょうしつの となりです。"],"j1-9":["八時から数学の授業があります。日本語が好きです。先生は親切です。","はちじから すうがくの じゅぎょうが あります。にほんごが すきです。せんせいは しんせつです。"],"j1-10":["昨日は頭が痛かったです。今日は元気です。友達に会いたいです。","きのうは あたまが いたかったです。きょうは げんきです。ともだちに あいたいです。"],"j1-11":["すみません。このシャツを見せてください。いくらですか。","すみません。この しゃつを みせて ください。いくらですか。"],"j1-12":["おなかがすきました。カレーと水をください。とてもおいしいです。","おなかが すきました。かれーと みずを ください。とても おいしいです。"],"j2-1":["ニューヨークに住んでいます。音楽を聞くことが好きです。毎日日本語を勉強しています。","にゅーよーくに すんでいます。おんがくを きくことが すきです。まいにち にほんごを べんきょうしています。"],"j2-2":["学校では制服を着ます。授業中に携帯電話を使ってはいけません。","がっこうでは せいふくを きます。じゅぎょうちゅうに けいたいでんわを つかっては いけません。"],"j2-3":["赤信号では止まってね。車に乗る前に安全を確認しよう。","あかしんごうでは とまってね。くるまに のる まえに あんぜんを かくにんしよう。"],"j2-4":["私はうどんにします。おいしそうですね。お会計をお願いします。","わたしは うどんに します。おいしそうですね。おかいけいを おねがいします。"],"j2-5":["昨日からのどが痛いです。今日は学校を休んで、家でゆっくり休むつもりです。","きのうから のどが いたいです。きょうは がっこうを やすんで、いえで ゆっくり やすむ つもりです。"],"j2-6":["明けましておめでとうございます。日本のお正月を体験したことがありますか。私はまだありません。","あけまして おめでとう ございます。にほんの おしょうがつを たいけんした ことが ありますか。わたしは まだ ありません。"],"j3-4":["私の町には公園と図書館があります。地域のために、よく公園の掃除をします。","わたしの まちには こうえんと としょかんが あります。ちいきの ために、よく こうえんの そうじを します。"],"j3-9":["毎日スマートフォンでニュースを読みます。便利ですが、使いすぎないようにしています。","まいにち すまーとふぉんで にゅーすを よみます。べんりですが、つかいすぎない ように しています。"],"j3-10":["スマートフォンは生活に欠かせません。連絡がすぐできるので、とても便利です。","すまーとふぉんは せいかつに かかせません。れんらくが すぐ できるので、とても べんりです。"],"j3-11":["将来は教師になりたいです。子どもの学習を助けることに興味があるからです。","しょうらいは きょうしに なりたいです。こどもの がくしゅうを たすける ことに きょうみが あるからです。"],"j3-18":["健康のために毎日歩くようにしています。十分に寝ることも大切だと思います。","けんこうの ために まいにち あるく ように しています。じゅうぶんに ねる ことも たいせつだと おもいます。"],"j3-20":["外国の文化を学ぶことは大切です。お互いを理解するために、国際交流が必要だと思います。","がいこくの ぶんかを まなぶ ことは たいせつです。おたがいを りかいする ために、こくさいこうりゅうが ひつようだと おもいます。"],"free":["音楽が好きです。毎日音楽を聞きます。あなたは何が好きですか。","おんがくが すきです。まいにち おんがくを ききます。あなたは なにが すきですか。"],"jp-j1-6-d01":["これは頭です。友達は背が高いです。","これは あたまです。ともだちは せが たかいです。"],"jp-j1-6-d02":["姉は背が高いです。顔が小さいです。","あねは せが たかいです。かおが ちいさいです。"],"jp-j1-6-d03":["友達は目が大きいです。髪が長いです。","ともだちは めが おおきいです。かみが ながいです。"],"jp-j1-6-d04":["兄は背が高くないです。でも、元気です。","あには せが たかくないです。でも、げんきです。"],"jp-j1-6-d05":["母は髪が黒いです。目は茶色です。","ははは かみが くろいです。めは ちゃいろです。"],"jp-j1-6-d06":["姉は十七歳です。明るくて親切です。","あねは じゅうななさいです。あかるくて しんせつです。"],"jp-j1-6-d07":["背が高いですか、低いですか。高いです。","せが たかいですか、ひくいですか。たかいです。"],"jp-j1-6-d08":["友達は背が高くて、髪が長いです。親切です。","ともだちは せが たかくて、かみが ながいです。しんせつです。"],"jp-j1-6-d09":["すてきですね。ありがとうございます。","すてきですね。ありがとうございます。"],"jp-j1-7-d01":["今何時ですか。九時半です。","いま なんじですか。くじはんです。"],"jp-j1-7-d02":["八時五分前です。授業は八時からです。","はちじ ごふんまえです。じゅぎょうは はちじからです。"],"jp-j1-7-d03":["土曜日に映画を見ませんか。いいですね。","どようびに えいがを みませんか。いいですね。"],"jp-j1-7-d04":["九時に学校に行きます。三時に家に帰ります。","くじに がっこうに いきます。さんじに いえに かえります。"],"jp-j1-7-d05":["七時に起きます。八時に学校に行きます。","しちじに おきます。はちじに がっこうに いきます。"],"jp-j1-7-d06":["バスで学校に行きます。友達は電車で来ます。","ばすで がっこうに いきます。ともだちは でんしゃで きます。"],"jp-j1-7-d07":["だれが来ますか。友達が二人来ます。","だれが きますか。ともだちが ふたり きます。"],"jp-j1-7-d08":["土曜日に友達と公園に行きました。写真を撮りました。","どようびに ともだちと こうえんに いきました。しゃしんを とりました。"],"jp-j1-7-d09":["旅行は楽しかったです。天気もよかったです。","りょこうは たのしかったです。てんきも よかったです。"],"jp-j1-8-d01":["教室に机といすがあります。時計もあります。","きょうしつに つくえと いすが あります。とけいも あります。"],"jp-j1-8-d02":["ねこは机の下にいます。先生は教室にいます。","ねこは つくえの したに います。せんせいは きょうしつに います。"],"jp-j1-8-d03":["あちらの方はどなたですか。日本語の先生です。","あちらの かたは どなたですか。にほんごの せんせいです。"],"jp-j1-8-d05":["公園に木があります。鳥もいます。","こうえんに きが あります。とりも います。"],"jp-j1-8-d06":["犬が二匹います。本が三冊あります。","いぬが にひき います。ほんが さんさつ あります。"],"jp-j1-8-d07":["あれは図書館です。大きい建物です。","あれは としょかんです。おおきい たてものです。"],"jp-j1-8-d08":["私の部屋にベッドと机があります。部屋は小さいです。","わたしの へやに べっどと つくえが あります。へやは ちいさいです。"],"jp-j1-8-d09":["机の上に本があります。いすは机の前です。","つくえの うえに ほんが あります。いすは つくえの まえです。"],"jp-j1-11-d05":["このシャツを着てもいいですか。はい、どうぞ。","この しゃつを きても いいですか。はい、どうぞ。"],"jp-j1-11-d06":["このシャツはいくらですか。二千円です。","この しゃつは いくらですか。にせんえんです。"],"jp-j1-12-d03":["ハンバーガーを一つと、ジュースを一つください。","はんばーがーを ひとつと、じゅーすを ひとつ ください。"],"jp-j1-12-d08":["いただきます。おいしいです。ごちそうさまでした。","いただきます。おいしいです。ごちそうさまでした。"]},"korean":{"ek2-ch3":["저는 비빔밥을 좋아해요. 김치는 조금 매워요. 불고기를 먹어 보고 싶어요. 김밥 하나 주세요."],"ek2-ch4":["오늘 날씨가 추워요. 겨울에는 눈이 와요. 따뜻한 옷을 입고 싶어요."],"ek2-ch5":["볼펜 한 자루에 얼마예요? 공책 두 권하고 볼펜 한 자루를 주세요."],"ek2-ch6":["어제 빨간색 운동화 한 켤레를 샀어요. 검은색 바지도 사고 싶어요."],"ek2-ch7":["학교까지 버스로 이십 분 걸려요. 먼저 버스를 타고 그다음에 걸어요."],"ek2-ch8":["은행은 학교 옆에 있어요. 여기에서 똑바로 가세요. 그리고 오른쪽으로 가세요."],"ek2-ch9":["제 방에는 침대와 책상이 있어요. 창문이 커서 좋아요."],"ek2-ch10":["저녁을 먹기 전에 청소할 거예요. 그 후에 빨래를 할 거예요."],"ek2-ch11":["한국어 수업이 제일 재미있어요. 친구들과 한국어로 이야기해서 좋아요."],"ek2-ch12":["케이팝 동아리에 들어가고 싶어요. 같이 노래하고 춤을 출까요?"],"ek3-ch1":["제 생일은 오월 십 일이에요. 가족하고 생일을 축하하고 케이크를 먹어요."],"ek3-ch2":["설날에는 가족과 함께 떡국을 먹어요. 어른들께 세배를 하고 새해 인사를 해요."],"ek3-ch3":["건강을 위해 매일 운동하고 물을 많이 마셔요. 밤에는 일찍 자려고 해요."],"ek3-ch4":["어제부터 목이 아프고 열이 나요. 오늘은 학교에 가지 않고 집에서 쉬려고 해요."],"ek3-ch5":["저는 사진 찍는 것을 좋아해요. 주말마다 친구와 공원에 가서 사진을 찍어요."],"ek3-ch6":["방학 때 가족과 여행할 거예요. 시간이 있으면 친구와 영화도 보고 싶어요."],"ek3-ch7":["여름에 부산에 갈 계획이에요. 날씨가 더우면 바다에서 수영할 거예요."],"ek3-ch8":["서울에 가면 경복궁을 보고 싶어요. 그다음에 시장에서 한국 음식을 먹을 거예요."],"ek3-ch9":["지난 주말에 축제에 갔어요. 음악을 듣고 친구들과 맛있는 음식을 먹었어요."],"ek3-ch10":["어제 연극을 봤어요. 주인공은 용감했어요. 마지막 장면이 가장 인상적이었어요."],"ko-custom-0":["안녕하세요. 저는 학생이에요. 음악을 좋아해요."],"ko-custom-2":["저는 음악을 좋아해요. 주말마다 친구와 음악을 듣고 이야기를 해요."],"ko-custom-3":["저는 여행을 좋아해요. 새로운 곳을 방문하고 여러 문화를 배우고 싶어요."],"ek2-ch3-d02":["제가 제일 좋아하는 음식은 비빔밥이에요. 조금 매콤하고 맛있어요. 주말에 가족과 같이 먹어요."],"ek2-ch3-d03":["김밥은 사천 원이고 떡볶이는 오천오백 원이에요. 라면은 사천오백 원, 만두는 칠천 원이에요. 냉면은 만천 원이고 불고기는 만 육천 원이에요. 저는 김밥과 라면을 먹고 싶어요."],"ek2-ch3-d04":["김밥은 얼마예요? 떡볶이는 얼마예요? 김밥 하나하고 떡볶이 하나 주세요. 모두 얼마예요? 구천오백 원이면 오천오백 원이 남아요."],"ek2-ch3-d06":["안녕하세요. 세 명이에요. 여기요! 김밥 두 개하고 떡볶이 하나 주세요. 떡볶이는 얼마예요?"],"ek2-ch3-d07":["한국에서는 어른이 먼저 드신 후에 먹어요. 밥그릇을 들지 않아요. 우리 가족도 어른을 기다려요. 잘 먹겠습니다!"],"ek2-ch3-d08":["이번 주말에 같이 비빔밥을 먹을까요? 학교 근처 식당에 갈까요? 토요일 열두 시에 만날까요?"],"ek2-ch3-d09":["김밥이나 라면을 먹을까요? 물이나 주스를 마실까요? 저는 김밥과 물을 먹고 마실래요. 가격은 메뉴를 보고 말할게요."],"ek2-ch3-d11":["저는 친구들에게 어떤 음식을 좋아하는지 물어봤어요. 예를 들어 다섯 명은 김밥, 세 명은 라면을 골랐어요. 김밥이 제일 인기가 많았어요. 같이 김밥을 먹을까요?"],"ek2-ch3-d12":["어제 친구와 식당에 갔어요. 비빔밥을 먹었어요. 음식은 맛있었고 직원은 친절했어요. 가격도 괜찮았어요. 이 식당을 추천해요."],"ek2-ch3-d14":["우리 식당 이름은 맛있는 서울이에요. 비빔밥은 팔천 원, 김치 타코는 육천 원, 불고기 피자는 만 원이에요. 김치 타코나 비빔밥 세트를 드실래요? 같이 먹을까요?"]}};
+    function otherTaskModel(r){
+      const lang=r.cfg.id, bank=STUDIO_MODEL_BANK[lang];if(!bank)return null;
+      if(!r.selectionFields().every(k=>r.el(k)?.value))return null;
+      const jp=lang==='japanese', id=r.el(jp?'packetDay':'guidedTask').value, unit=r.el(jp?'packetUnit':'guidedUnit').value;
+      const task=jp?JAPANESE_PACKET_TASKS.find(x=>x.id===id):OTHER_GUIDED[lang].tasks.find(x=>x[0]===id);
+      const original=jp?(task?.instruction||r.el('packetInstruction')?.textContent):lang==='chinese'?(chinesePacketEnglish(task)?.english||task?.[3]):task?.[3];
+      if(!original||r.el('promptInput').value.trim()!==original.trim())return null;
+      const exact=bank[id], entry=exact||bank[unit];if(!entry)return null;
+      const reading=lang==='japanese'?entry[1]:lang==='chinese'&&chinesePinyinStage(id,unit,r.el('guidedCourse').value)==='full'?entry[1]:'';
+      const note=(exact?'Example response for this task.':'Unit-level example — adapt it to today’s specific directions; it is not a complete answer to this day’s task.')+' Use your own details and complete every required part'+(r.taskMode==='pair'?' with your partner.':'.');
+      return {model:entry[0],reading:reading||'',note,lang:{spanish:'es',chinese:'zh-CN',japanese:'ja',korean:'ko'}[lang]};
+    }
+
     class LanguageRecorderController {
       constructor(config) {
         this.cfg = config;
@@ -4082,7 +4101,7 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
                   </g>
                 </svg>
               </div><p class="text-sm text-slate-600"><span id="${this.p}-quickDesc">Choisis ton niveau, ton unité, puis le jour du cahier. La consigne orale apparaît automatiquement : zéro texte à saisir.</span></p>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3"><label class="text-xs font-bold text-slate-700"><span id="${this.p}-quickCourseLabel">Course</span><select id="${this.p}-quickCourse" class="mt-1.5 w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-white"><option value="French 1">Français 1 / French 1</option><option value="French 2">Français 2 / French 2</option><option value="French 3">Français 3 / French 3</option><option value="Production libre">Production libre / Free speaking</option></select></label><label class="text-xs font-bold text-slate-700"><span id="${this.p}-quickUnitLabel">Textbook unit</span><select id="${this.p}-quickUnit" class="mt-1.5 w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-white"></select></label><label class="text-xs font-bold text-slate-700"><span id="${this.p}-quickTaskLabel">Jour du cahier</span><select id="${this.p}-quickTask" class="mt-1.5 w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-white"></select></label></div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3"><label class="text-xs font-bold text-slate-700"><span id="${this.p}-quickCourseLabel">Course</span><select id="${this.p}-quickCourse" class="mt-1.5 w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-white"><option value="" selected disabled>Select course / niveau</option><option value="French 1">Français 1 / French 1</option><option value="French 2">Français 2 / French 2</option><option value="French 3">Français 3 / French 3</option><option value="Production libre">Production libre / Free speaking</option></select></label><label class="text-xs font-bold text-slate-700"><span id="${this.p}-quickUnitLabel">Textbook unit</span><select id="${this.p}-quickUnit" class="mt-1.5 w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-white"></select></label><label class="text-xs font-bold text-slate-700"><span id="${this.p}-quickTaskLabel">Jour du cahier</span><select id="${this.p}-quickTask" class="mt-1.5 w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-white"></select></label></div>
               <div class="student-mission-card rounded-xl" role="region" aria-label="Your task: French and English directions" aria-live="polite"><div class="student-mission-heading">🎯 TA MISSION · YOUR TASK</div><p id="${this.p}-missionText" class="student-mission-fr" lang="fr"></p><div class="student-mission-en" lang="en"><strong>English · What to do</strong><p id="${this.p}-missionEnglish"></p></div><p id="${this.p}-missionGoal" class="mt-3 text-sm font-semibold text-slate-700"></p><p id="${this.p}-packetStatus" class="mt-2 text-xs font-semibold text-blue-800"></p><details id="${this.p}-missionModelDetails" class="mission-model" hidden><summary>Modèle · Example response</summary><p id="${this.p}-missionModel" lang="fr" class="mission-model-text"></p><p id="${this.p}-missionModelNote" lang="en" class="mission-model-note"></p></details></div>
               <button type="button" id="${this.p}-frenchDrawerToggle" aria-expanded="false" class="w-full flex justify-between items-center text-left rounded-xl bg-slate-900 text-white px-4 py-3 font-bold text-sm"><span>🗣️ Ma boîte à outils · Un petit coup de pouce !</span><span id="${this.p}-frenchDrawerChevron">＋</span></button>
               <div id="${this.p}-frenchDrawer" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-3"><p id="${this.p}-coachIntro" class="text-xs text-slate-600">Use these starters to plan your own sentences. These are examples, not automatic answers.</p><div id="${this.p}-frenchCoachTabs" class="flex gap-1.5 flex-wrap"></div><div id="${this.p}-frenchCoachPhrases" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div><p id="${this.p}-coachFootnote" class="text-xs text-slate-500">Tap the speaker icon to hear a model. Speech playback depends on your browser's installed French voice.</p></div>
@@ -4104,13 +4123,13 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
               <h2 class="text-lg font-extrabold text-[#164b9b]">🗾 日本語のスピーキング · Japanese speaking by packet day</h2>
               <p class="text-xs text-slate-600">Choose your Japanese level, textbook lesson, and the day in your packet. Directions are in English; speak Japanese. / レベル・課・日を選びましょう。</p>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <label class="text-xs font-bold">Level / レベル<select id="ja-packetCourse" class="mt-1 w-full p-2 border rounded-xl bg-white"><option value="1">日本語 1 / Japanese 1</option><option value="2">日本語 2 / Japanese 2</option><option value="3">日本語 3 · AP / Japanese 3 · AP</option><option value="free">自由に話す / Free speaking</option></select></label>
+                <label class="text-xs font-bold">Level / レベル<select id="ja-packetCourse" class="mt-1 w-full p-2 border rounded-xl bg-white"><option value="" selected disabled>Select course / レベル</option><option value="1">日本語 1 / Japanese 1</option><option value="2">日本語 2 / Japanese 2</option><option value="3">日本語 3 · AP / Japanese 3 · AP</option><option value="free">自由に話す / Free speaking</option></select></label>
                 <label class="text-xs font-bold">Lesson / 課<select id="ja-packetUnit" class="mt-1 w-full p-2 border rounded-xl bg-white"></select></label>
                 <label class="text-xs font-bold">Day / 日<select id="ja-packetDay" class="mt-1 w-full p-2 border rounded-xl bg-white"></select></label>
               </div>
               <div class="student-mission-card rounded-xl" role="region" aria-label="Your Japanese speaking task" aria-live="polite"><div class="student-mission-heading">🎯 あなたのミッション · YOUR TASK</div><p id="ja-packetInstruction" class="student-mission-fr" lang="en"></p><p id="ja-packetFocus" class="mt-2 text-xs text-slate-600"></p><p id="ja-packetOptional" class="mt-2 text-xs text-amber-800"></p></div>
               <button id="ja-packetToolToggle" type="button" aria-expanded="false" class="w-full text-left flex justify-between rounded-xl bg-slate-900 text-white px-4 py-3 font-semibold text-sm"><span>🗣️ ことばのヒント · Speaking toolbox</span><span id="ja-packetToolChevron">＋</span></button>
-              <div id="ja-packetTool" class="hidden rounded-xl border bg-slate-50 p-3 space-y-2"><p class="text-xs text-slate-600">Unit and day-specific phrases. Try saying your own sentences. Romaji is only shown for selected beginner examples.</p><div id="ja-packetWords" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div></div>
+              <div id="ja-packetTool" class="hidden rounded-xl border bg-slate-50 p-3 space-y-2"><p class="text-xs text-slate-600">Unit and day-specific phrases. Try saying your own sentences. Model responses include a hiragana reading aid.</p><div id="ja-packetWords" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div></div>
             </section>` : ''}
             <!-- STEP 1: Task Type & Student Identification -->
             <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-sm space-y-5">
@@ -4452,7 +4471,7 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
                   <button
                     type="button"
                     id="${this.p}-downloadBothBtn"
-                    disabled
+                    
                     class="px-5 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm hover:shadow inline-flex items-center justify-center gap-2 transition disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     <span>🎵</span>
@@ -4462,7 +4481,7 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
                   <button
                     type="button"
                     id="${this.p}-downloadPdfBtn"
-                    disabled
+                    
                     class="px-5 py-3.5 rounded-xl bg-[#164b9b] hover:bg-blue-800 text-white font-extrabold text-sm shadow-sm hover:shadow inline-flex items-center justify-center gap-2 transition disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     <span>📄</span>
@@ -4767,6 +4786,8 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
           this.el('promptInput').addEventListener('input',()=>{this.refreshPromptPreview();this.refreshFrenchTaskModel();this.renderFrenchPeerChecklist();});
           this.refreshPromptPreview();
         }
+        this.selectionFields().forEach(k=>this.el(k)?.addEventListener('change',()=>{this.selectionFields().forEach(id=>this.el(id)?.classList.remove('studio-missing'));this.refreshOtherModel();}));
+        this.el('promptInput').addEventListener('input',()=>this.refreshOtherModel());
         this.el('startBtn').addEventListener('click', () => this.startRecording());
         this.el('stopBtn').addEventListener('click', () => this.stopRecording());
         this.el('clearBtn').addEventListener('click', () => {if(this.audioBlob||this.isRecording||this.savedRecovery)openReattemptModal(()=>this.resetRecording());else this.resetRecording();});
@@ -4780,7 +4801,9 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
         this.el('downloadAudioBtn').addEventListener('click', () => this.downloadAudio());
         this.el('downloadTextBtn').addEventListener('click', () => this.downloadText());
         const peerSection=this.el('peerFeedbackSection');
-        peerSection.addEventListener('input',e=>{
+        const minimizePeerPrompt=()=>document.dispatchEvent(new CustomEvent('studio-peer-review',{detail:this.cfg.id}));
+        peerSection.addEventListener('focusin',minimizePeerPrompt);
+        peerSection.addEventListener('input',e=>{minimizePeerPrompt();
           const card=e.target.closest('[id^="'+this.p+'-peerCard"]');
           if(card && (e.target.matches('input[type=radio]') || e.target.id.includes('peerName')))this.el('peerConfirm'+card.id.slice(-1)).checked=false;
           this.clearExportLinks();
@@ -4980,6 +5003,7 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
       }
 
       resetPeerReview() {
+        this.downloadValidationActive=false;this.el('peerFeedbackSection').querySelectorAll('.studio-missing').forEach(x=>x.classList.remove('studio-missing'));
         [1,2].forEach(n=>{
           ['peerName','peerPraise','peerImprove'].forEach(k=>this.el(k+n).value='');
           this.el('peerConfirm'+n).checked=false;
@@ -5022,7 +5046,9 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
         try{
           this.setTaskMode(v.mode==='pair'?'pair':'solo');
           document.querySelectorAll(`input[name="${this.p}-taskMode"]`).forEach(x=>x.checked=x.value===this.taskMode);
-          for(const [k,item] of Object.entries(v.fields)){const x=this.el(k);if(!x)continue;if(x.tagName==='SELECT'&&![...x.options].some(o=>o.value===item.value))x.add(new Option(item.label||item.value,item.value));x.value=item.value;}
+          for(const k of this.selectionFields()){const x=this.el(k),item=v.fields[k];if(x&&item?.value){if(![...x.options].some(o=>o.value===item.value))x.add(new Option(item.label||item.value,item.value));x.value=item.value;x.disabled=false;x.dispatchEvent(new Event('change'));}}
+          for(const [k,item] of Object.entries(v.fields)){const x=this.el(k);if(!x)continue;if(x.tagName==='SELECT'&&![...x.options].some(o=>o.value===item.value))x.add(new Option(item.label||item.value,item.value));x.value=item.value;if(this.selectionFields().includes(k)&&item.value)x.disabled=false;}
+          this.refreshFrenchTaskModel();this.refreshOtherModel();
           this.audioBlob=v.audio;this.audioExt=v.ext;this.recordedAt=v.recordedAt;this.committedTranscript=v.transcript||'';this.interimTranscript='';this.secondsElapsed=v.seconds||0;this.speakerSeconds=v.speakerSeconds||[0,0];this.speakerTurns=v.turns||1;
           this.renderTranscript();this.updateTimerDisplay();this.updateParticipation();this.updateTargetProgress();this.updateSpeakerBadges();this.lockRecordingSetup(true);
           this.applyFinishedAudio();
@@ -5053,7 +5079,8 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
       refreshPeerGate() {
         const hasAudio=!!this.audioBlob?.size && !this.isRecording && !this.isStopping;
         const complete=hasAudio && this.peerReviewComplete();
-        this.el('peerFeedbackSection').classList.toggle('hidden',!hasAudio);
+        const peerSection=this.el('peerFeedbackSection');const newlyVisible=hasAudio&&peerSection.classList.contains('hidden');peerSection.classList.toggle('hidden',!hasAudio);
+        if(newlyVisible)document.dispatchEvent(new CustomEvent('studio-peer-review',{detail:this.cfg.id}));
         this.el('retryWrap').classList.toggle('hidden',!hasAudio);
         const enabled=complete && !this.exportBusy;
         this.el('rescueOriginal').hidden=!hasAudio;this.el('rescueReport').hidden=!hasAudio;
@@ -5061,7 +5088,7 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
         this.el('downloadAudioBtn').hidden=!hasAudio||!this.backupRevealed;
         this.el('startBtn').disabled=!!this.audioBlob||!!this.savedRecovery||this.isRecording||this.isStopping||!!this.exportBusy||!!this.startPending;
         if(!complete && !this.exportBusy)this.clearExportLinks();
-        ['downloadBothBtn','downloadPdfBtn','downloadAudioBtn','downloadTextBtn'].forEach(k=>this.el(k).disabled=!enabled);
+        ['downloadBothBtn','downloadPdfBtn','downloadAudioBtn','downloadTextBtn'].forEach(k=>{const b=this.el(k);b.disabled=!!this.exportBusy;b.dataset.blocked=String(!enabled);});
         const status=this.el('peerGateStatus');
         const pending=[];
         if(!this.peerNamesValid())pending.push('enter distinct student/reviewer names');
@@ -5075,10 +5102,30 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
         }
         status.textContent=this.isStopping?'Finishing recording…':!hasAudio?'🔒 Record first, then complete peer evaluation.':this.exportBusy?'Preparing files — please keep this tab open.':complete?(this.backupRevealed?'✓ Peer evaluation complete. Retry each download separately or use the backup.':'✓ Peer evaluation complete. Download MP3 and PDF separately.'):'🔒 '+pending.join(' · ');
         status.className='rounded-lg border p-3 text-sm font-semibold '+(complete?'bg-emerald-50 border-emerald-200 text-emerald-900':'bg-amber-50 border-amber-200 text-amber-900');
+        if(this.downloadValidationActive)this.highlightDownloadRequirements(false);
+      }
+      highlightDownloadRequirements(move){
+        const section=this.el('peerFeedbackSection');section.querySelectorAll('.studio-missing').forEach(x=>x.classList.remove('studio-missing'));
+        const status=this.el('peerGateStatus');status.classList.remove('studio-missing');
+        const issues=[];const mark=(node,label)=>{if(node){node.classList.add('studio-missing');issues.push([node,label]);}};
+        if(!this.audioBlob?.size||this.isRecording||this.isStopping){mark(status,this.isRecording?'Stop the recording first.':this.isStopping?'Wait for the recording to finish.':'Record your speaking task first.');}
+        else {
+          if(!this.peerNamesValid()){const a=this.el('student1Input'),b=this.el(this.taskMode==='solo'?'peerName1':'student2Input');mark(this.taskMode==='solo'?b:this.el('peerTaskHeading'),'Enter two different student/reviewer names.');}
+          if(this.peerCriteriaTaskKey!==this.peerTaskKey()||!this.peerCriteria?.length)mark(this.el('peerTaskHeading'),'Checklist does not match this recording. Ask your teacher.');
+          for(const n of (this.taskMode==='pair'?[1,2]:[1])){
+            const who=this.taskMode==='pair'?'Reviewer '+n:'Reviewer';
+            this.el('peerChecks'+n).querySelectorAll('fieldset').forEach(row=>{if(!row.querySelector('input:checked'))mark(row,who+': '+row.querySelector('legend').textContent);});
+            const c=this.el('peerConfirm'+n);if(!c.checked)mark(c.closest('label'),who+': check the final confirmation.');
+          }
+        }
+        if(issues.length){status.classList.add('studio-missing');status.textContent='Download blocked — '+issues.length+' requirement(s) missing. '+issues.map(x=>x[1]).join(' • ');if(move){document.dispatchEvent(new CustomEvent('studio-peer-review',{detail:this.cfg.id}));const first=issues[0][0];first.scrollIntoView({behavior:'smooth',block:'center'});const focus=first.matches('input,button,select')?first:first.querySelector('input,button,select');focus?.focus({preventScroll:true});}}
+        else this.downloadValidationActive=false;
       }
       canDownload() {
         this.refreshPeerGate();
-        return !!this.audioBlob?.size && !this.isRecording && !this.isStopping && !this.exportBusy && this.peerReviewComplete();
+        const ok=!!this.audioBlob?.size && !this.isRecording && !this.isStopping && !this.exportBusy && this.peerReviewComplete();
+        if(!ok&&!this.exportBusy){this.downloadValidationActive=true;this.highlightDownloadRequirements(true);}
+        return ok;
       }
       lockRecordingSetup(lock) {
         if(lock && !this.lockedSetup){
@@ -5090,7 +5137,7 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
 
       setTaskMode(mode) {
         this.taskMode = mode;
-        this.refreshFrenchTaskModel();
+        this.refreshFrenchTaskModel();this.refreshOtherModel();
         const soloCard = this.el('soloCard');
         const pairCard = this.el('pairCard');
         const s1Wrap = this.el('student1Wrap');
@@ -5278,17 +5325,17 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
       setupJapanesePackets() {
         const course=this.el('packetCourse'), unit=this.el('packetUnit'), day=this.el('packetDay');
         const updateDay=()=>{
-          const old=day.value;day.replaceChildren();
+          day.replaceChildren(new Option('Select day / 日',''));day.options[0].disabled=true;day.disabled=!unit.value;
           const options=JAPANESE_PACKET_TASKS.filter(x=>x.unit===unit.value);
           for(const x of options) day.add(new Option(`Day ${x.day} / ${x.day}日 · ${x.titleEn} / ${x.title}`,x.id));
-          if(options.some(x=>x.id===old))day.value=old;
+          if(unit.value==='free')day.add(new Option('Free speaking / 自由に話す','free')); day.value='';
           this.applyJapanesePacket();
         };
         const updateUnit=()=>{
-          const old=unit.value;unit.replaceChildren();
+          unit.replaceChildren(new Option('Select unit / 課',''));unit.options[0].disabled=true;unit.disabled=!course.value;
           for(const [id,level,label] of JAPANESE_PACKET_UNITS.filter(x=>String(x[1])===course.value)) unit.add(new Option(label,id));
           if(course.value==='free')unit.add(new Option('自由に話す / Free speaking','free'));
-          if([...unit.options].some(o=>o.value===old))unit.value=old;
+          unit.value='';
           updateDay();
         };
         course.addEventListener('change',updateUnit);
@@ -5308,6 +5355,7 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
         const prompt=this.el('packetInstruction'),goal=this.el('packetFocus'),note=this.el('packetOptional'),words=this.el('packetWords');
         words.replaceChildren();
         if(!task){
+          if(day.value!=='free'){this.clearUnselectedMission();return;}
           prompt.textContent='Free speaking: talk about a topic of your choice in Japanese. Ask your partner a question or give a personal example.';
           goal.textContent='自由に話す / Free speaking · Choose your own topic.';note.textContent='';
           this.el('assignmentInput').value='Japanese free speaking';
@@ -5346,10 +5394,11 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
 
       setupOtherGuided() {
         const data=OTHER_GUIDED[this.cfg.id],course=this.el('guidedCourse'),unit=this.el('guidedUnit'),task=this.el('guidedTask');
+        course.add(new Option('Select course / level',''));course.options[0].disabled=true;course.value='';
         data.course.forEach((name,i)=>course.add(new Option(bilingualLabel(name,i===3?'Free speaking':'Level '+(i+1)),String(i))));
-        if(this.cfg.id==='korean')course.value='1';
+        course.value='';
         const updateTask=()=>{
-          const old=task.value; task.replaceChildren();
+          task.replaceChildren(new Option('Select day / speaking task',''));task.options[0].disabled=true;task.disabled=!unit.value;
           for(const entry of data.tasks.filter(x=>x[1]===unit.value).sort((a,b)=>unit.value==='s3b2u5'?(a[0].startsWith('s-packet')?0:1)-(b[0].startsWith('s-packet')?0:1)||a[0].localeCompare(b[0]):0)) {
             const accessible=this.cfg.id==='chinese' ? chinesePacketEnglish(entry) : null;
             const stage=this.cfg.id==='chinese'?chinesePinyinStage(entry[0],entry[1],this.el('guidedCourse').value):'none';
@@ -5358,12 +5407,12 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
             const label=accessible ? `Day ${Number(entry[0].match(/-d(\d+)$/)?.[1]||0)} · ${accessible.title}${roman?' ('+roman+')':''} / ${entry[2].replace(/^第\d+天\s*\/\s*Day\s*\d+\s*[·•]\s*/, '')}` : bilingualLabel(entry[2],guidedEnglishTask(this.cfg.id,entry));
             task.add(new Option(label,entry[0]));
           }
-          if([...task.options].some(x=>x.value===old))task.value=old;
+          task.value='';
           this.applyOtherGuided();
         };
         const updateUnit=()=>{
-          const old=unit.value;unit.replaceChildren();
-          for(const entry of data.units.filter(x=>x[1]===Number(course.value))){
+          unit.replaceChildren(new Option('Select unit / lesson',''));unit.options[0].disabled=true;unit.disabled=!course.value;
+          for(const entry of data.units.filter(x=>course.value!==''&&x[1]===Number(course.value))){
             let label=bilingualLabel(entry[2],EN_GUIDED_UNITS[this.cfg.id]?.[entry[0]]);
             if(this.cfg.id==='chinese'){
               const stage=chinesePinyinStage('',entry[0],course.value);
@@ -5375,7 +5424,7 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
             }
             unit.add(new Option(label,entry[0]));
           }
-          if([...unit.options].some(x=>x.value===old))unit.value=old;
+          unit.value='';
           updateTask();
         };
         course.addEventListener('change',updateUnit);unit.addEventListener('change',updateTask);task.addEventListener('change',()=>this.applyOtherGuided());
@@ -5387,7 +5436,7 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
 
       applyOtherGuided() {
         const cfg=OTHER_GUIDED[this.cfg.id];if(!cfg)return;
-        const task=cfg.tasks.find(x=>x[0]===this.el('guidedTask').value);if(!task)return;
+        const task=cfg.tasks.find(x=>x[0]===this.el('guidedTask').value);if(!task){this.clearUnselectedMission();return;}
         const index=Number(this.el('guidedCourse').value);
         this.el('courseSelect').value=this.cfg.id+' '+(Math.min(index+1,3));
         const accessible=this.cfg.id==='chinese' ? chinesePacketEnglish(task) : null;
@@ -5455,15 +5504,14 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
         const courseEl=this.el('quickCourse'),unitEl=this.el('quickUnit'),taskEl=this.el('quickTask');
         const fillTasks=()=>{
           const entries=FRENCH_QUICK_TASKS.filter(x=>x.curriculumUnit===unitEl.value);
-          const old=taskEl.value;
-          taskEl.replaceChildren();
+          taskEl.replaceChildren(new Option('Select day / jour',''));taskEl.options[0].disabled=true;taskEl.disabled=!unitEl.value;
           entries.forEach(x=>taskEl.add(new Option(frenchTaskChoice(x),x.id)));
-          if(entries.some(x=>x.id===old)) taskEl.value=old;
+          taskEl.value='';
           this.applyFrenchQuickTask();
         };
         const fillUnits=()=>{
           const units=FRENCH_CURRICULUM_UNITS.filter(x=>x.course===courseEl.value);
-          unitEl.replaceChildren();
+          unitEl.replaceChildren(new Option('Select unit / unité',''));unitEl.options[0].disabled=true;unitEl.disabled=!courseEl.value;
           units.forEach(x=>unitEl.add(new Option(`${bilingualLabel(x.label,EN_FRENCH_UNITS[x.id])} (${x.quarter})`,x.id)));
           fillTasks();
         };
@@ -5546,6 +5594,16 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
         tabs.firstElementChild?.click();
       }
 
+      refreshOtherModel(){
+        if(this.cfg.id==='french')return;
+        const card=document.getElementById(this.cfg.containerId)?.querySelector('.student-mission-card');if(!card)return;
+        let details=this.el('otherModelDetails');if(!details){details=document.createElement('details');details.id=this.p+'-otherModelDetails';details.className='mission-model';const sum=document.createElement('summary');sum.textContent='Modèle · Example response';const text=document.createElement('p');text.id=this.p+'-otherModelText';text.className='mission-model-text';const reading=document.createElement('p');reading.id=this.p+'-otherModelReading';reading.className='studio-model-reading';const note=document.createElement('p');note.id=this.p+'-otherModelNote';note.className='mission-model-note';details.append(sum,text,reading,note);card.append(details);}
+        const support=otherTaskModel(this);details.hidden=!support;if(!support){details.open=false;return;}
+        if(this.el('otherModelText').textContent!==support.model)details.open=false;
+        this.el('otherModelText').textContent=support.model;this.el('otherModelText').lang=support.lang;
+        this.el('otherModelReading').textContent=support.reading||'';this.el('otherModelReading').hidden=!support.reading;
+        this.el('otherModelNote').textContent=support.note;
+      }
       refreshFrenchTaskModel() {
         if(this.cfg.id!=='french')return;
         const task=FRENCH_QUICK_TASKS.find(x=>x.id===this.el('quickTask')?.value);
@@ -5559,7 +5617,7 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
 
       applyFrenchQuickTask() {
         const task=FRENCH_QUICK_TASKS.find(x=>x.id===this.el('quickTask').value);
-        if(!task)return;
+        if(!task){this.clearUnselectedMission();return;}
         this.el('courseSelect').value=task.course;
         this.updateFrenchTopics();
         this.el('topicSelect').value=task.unit;
@@ -5729,10 +5787,24 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
         this.audioContext = null;
       }
 
+      selectionFields(){return this.cfg.id==='french'?['quickCourse','quickUnit','quickTask']:this.cfg.id==='japanese'?['packetCourse','packetUnit','packetDay']:['guidedCourse','guidedUnit','guidedTask'];}
+      clearUnselectedMission(){
+        this.el('assignmentInput').value='';this.el('promptInput').value='';for(const key of ['courseSelect','topicSelect']){const e=this.el(key);if(e)e.value='';}
+        for(const k of ['missionText','missionEnglish','missionGoal','packetStatus','guidedPrompt','guidedGoal','packetInstruction','packetFocus','packetOptional','guidedPhrases','packetWords','frenchCoachTabs','frenchCoachPhrases']){const e=this.el(k);if(e)e.replaceChildren();}
+        const card=this.el(this.cfg.id==='french'?'missionText':this.cfg.id==='japanese'?'packetInstruction':'guidedPrompt');if(card)card.textContent='Select your course, unit and day to see your speaking task.';
+        this.refreshFrenchTaskModel();this.refreshOtherModel();
+      }
+      validateMissionSelection(){
+        const nodes=this.selectionFields().map(k=>this.el(k));const missing=nodes.filter(e=>!e?.value);
+        nodes.forEach(e=>e?.classList.toggle('studio-missing',missing.includes(e)));
+        if(!missing.length)return true;
+        this.setBannerKey('warning','bannerInitial');this.el('bannerText').textContent='Choose your course, unit and day before starting the recording.';
+        missing[0]?.scrollIntoView({behavior:'smooth',block:'center'});missing[0]?.focus({preventScroll:true});return false;
+      }
       async startRecording() {
         if (this.isRecording || this.isStopping || this.exportBusy || this.startPending) return;
         if(this.audioBlob || this.savedRecovery){this.setBannerKey('info','bannerInitial');this.el('bannerText').textContent='A recording is already available. Restore or clear it before starting a new one.';return;}
-        if (!this.validateStudentInputs()) return;
+        if (!this.validateMissionSelection() || !this.validateStudentInputs()) return;
         const a=this.el('student1Input').value.trim(), b=this.el('student2Input').value.trim();
         if(!a || (this.taskMode==='pair'&&(!b||a.replace(/\s+/g,' ').toLowerCase()===b.replace(/\s+/g,' ').toLowerCase()))){this.setBannerKey('warning','bannerNameRequired');this.el('peerGateStatus').textContent='Enter distinct student names before recording.';this.el('student2Input').focus();return;}
         this.startPending=true;
@@ -7090,13 +7162,18 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
 (function(){
   const bar=document.getElementById('floatingMission'), title=document.getElementById('floatingMissionTitle'), body=document.getElementById('floatingMissionText'), expand=document.getElementById('floatingMissionExpand'), back=document.getElementById('floatingMissionBack'), header=document.querySelector('body > header');
   const root=document.documentElement, modelButton=document.getElementById('floatingMissionModelButton');
-  let pending=false, activeAnchor=null, lastKey='', lastView='', observed=false, modelOpen=false;
+  let pending=false, activeAnchor=null, lastKey='', lastView='', observed=false, modelOpen=false, reviewActive=false;
   const clean=s=>String(s||'').trim();
-  function setExpanded(value){bar.dataset.expanded=String(value);expand.textContent=value?'Compact':'Expand';expand.setAttribute('aria-expanded',String(value));body.scrollTop=0;root.style.setProperty('--studio-scroll-padding',Math.ceil((header?.getBoundingClientRect().bottom||0)+bar.getBoundingClientRect().height+12)+'px');schedule();}
+  function setExpanded(value){bar.dataset.reviewCollapsed='false';bar.dataset.expanded=String(value);expand.textContent=value?'Compact':'Expand';expand.setAttribute('aria-expanded',String(value));body.scrollTop=0;root.style.setProperty('--studio-scroll-padding',Math.ceil((header?.getBoundingClientRect().bottom||0)+bar.getBoundingClientRect().height+12)+'px');schedule();}
+  function collapseForReview(){
+    modelOpen=false;const model=document.getElementById('floatingMissionModel');if(model)model.hidden=true;modelButton.textContent='Modèle';modelButton.setAttribute('aria-expanded','false');bar.dataset.expanded='false';bar.dataset.reviewCollapsed='true';expand.textContent='Show prompt';expand.setAttribute('aria-expanded','false');body.scrollTop=0;
+    const r=recorders[currentView];if(r){for(const k of ['missionModelDetails','otherModelDetails']){const d=r.el(k);if(d)d.open=false;}}schedule();
+  }
+  document.addEventListener('studio-peer-review',e=>{if(e.detail===currentView)collapseForReview();});
   function promptData(){
     if(typeof currentView==='undefined'||currentView==='home'||!recorders[currentView])return null;
     const r=recorders[currentView], panel=document.getElementById(currentView+'View');
-    if(!panel||panel.classList.contains('hidden'))return null;
+    if(!panel||panel.classList.contains('hidden')||!r.selectionFields().every(k=>r.el(k)?.value))return null;
     const card=panel.querySelector('.student-mission-card'), input=r.el('promptInput'), advanced=r.el('advanced');
     const actual=clean(input?.value); let defaultText='', blocks=[], support=null;
     const add=(text,lang)=>{if(clean(text))blocks.push({text:clean(text),lang});};
@@ -7116,6 +7193,7 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
     }else if(currentView==='japanese'){
       defaultText=clean(r.el('packetInstruction')?.textContent);add(defaultText,'en');add(r.el('packetOptional')?.textContent,'en');
     }
+    if(currentView!=='french'){support=otherTaskModel(r);if(support&&currentView==='chinese'&&!defaultText){defaultText=actual;add(actual,'zh-CN');}}
     let anchor=card;
     if(actual!==defaultText||!card){
       // The actual assignment field takes priority over a stale curriculum card.
@@ -7129,28 +7207,31 @@ html{scroll-padding-top:var(--studio-scroll-padding,110px)}
     pending=false;
     const headerBottom=Math.max(0,header?.getBoundingClientRect().bottom||0);
     const data=promptData();
+    const r=typeof currentView!=='undefined'?recorders[currentView]:null;const nowReview=!!r?.audioBlob?.size&&!r.isRecording&&!r.isStopping;
+    if(nowReview&&!reviewActive)collapseForReview();if(!nowReview&&reviewActive){bar.dataset.reviewCollapsed='false';bar.dataset.expanded='false';expand.textContent='Expand';}reviewActive=nowReview;
     const entry=document.getElementById('atelierEntry');
     const show=!!data&&(!entry||entry.hidden)&&data.anchor.getBoundingClientRect().bottom<=headerBottom+4;
     if(!show){bar.hidden=true;activeAnchor=null;root.style.setProperty('--studio-scroll-padding',Math.ceil(headerBottom+10)+'px');return;}
     const key=JSON.stringify([data.view,data.title,data.blocks,data.support]);
     if(key!==lastKey){
       const newView=data.view!==lastView;lastKey=key;lastView=data.view;
-      if(newView){bar.dataset.expanded='false';expand.textContent='Expand';expand.setAttribute('aria-expanded','false');}
+      if(newView){bar.dataset.expanded='false';bar.dataset.reviewCollapsed=String(nowReview);expand.textContent=nowReview?'Show prompt':'Expand';expand.setAttribute('aria-expanded','false');}
       title.textContent='Your task · '+data.title;title.title=data.title;
       body.replaceChildren(...data.blocks.map(b=>{const p=document.createElement('p');p.textContent=b.text;if(b.lang)p.lang=b.lang;return p;}));body.scrollTop=0;
       modelOpen=false;modelButton.hidden=!data.support;modelButton.textContent='Modèle';modelButton.setAttribute('aria-expanded','false');
       if(data.support){
         const m=document.createElement('section');m.id='floatingMissionModel';m.hidden=true;
         const heading=document.createElement('strong');heading.textContent='Modèle · Example response';
-        const example=document.createElement('p');example.className='mission-model-text';example.lang='fr';example.textContent=data.support.model;
+        const example=document.createElement('p');example.className='mission-model-text';example.lang=data.support.lang||'fr';example.textContent=data.support.model;
         const note=document.createElement('p');note.className='mission-model-note';note.lang='en';note.textContent=data.support.note;
-        m.append(heading,example,note);body.append(m);
+        m.append(heading,example);if(data.support.reading){const reading=document.createElement('p');reading.className='studio-model-reading';reading.textContent=data.support.reading;m.append(reading);}m.append(note);body.append(m);
       }
     }
+    if(nowReview&&bar.dataset.reviewCollapsed==='true'){modelButton.hidden=true;}else{modelButton.hidden=!data.support;}
     activeAnchor=data.anchor;bar.style.setProperty('--mission-header-bottom',Math.ceil(headerBottom)+'px');bar.hidden=false;
     root.style.setProperty('--studio-scroll-padding',Math.ceil(headerBottom+bar.getBoundingClientRect().height+12)+'px');
   }
-  expand.addEventListener('click',()=>{const next=bar.dataset.expanded!=='true';if(!next&&modelOpen){modelButton.click();}setExpanded(next);});
+  expand.addEventListener('click',()=>{if(reviewActive&&bar.dataset.expanded==='true'){collapseForReview();return;}const next=bar.dataset.expanded!=='true';if(!next&&modelOpen){modelButton.click();}setExpanded(next);});
   modelButton.addEventListener('click',()=>{
     const model=document.getElementById('floatingMissionModel');if(!model)return;
     modelOpen=!modelOpen;model.hidden=!modelOpen;modelButton.textContent=modelOpen?'Hide modèle':'Modèle';modelButton.setAttribute('aria-expanded',String(modelOpen));
